@@ -477,8 +477,15 @@ label.chk input{width:22px;height:22px;accent-color:#c9a96e;flex:none}
         <h3>الحالة <span class="status" id="cl-status"></span></h3>
         <label class="chk"><input type="checkbox" data-k="share.qr">إظهار رمز QR لكل صورة</label>
         <div class="seg" style="margin-top:6px">
-          <label><input type="radio" name="storage" value="own">سيرفري الخاص (استضافة موقعي)</label>
+          <label><input type="radio" name="storage" value="store">متجر مكنون</label>
+          <label><input type="radio" name="storage" value="own">سيرفر PHP</label>
           <label><input type="radio" name="storage" value="cloudinary">Cloudinary</label>
+        </div>
+        <div id="st-store">
+          <div class="grid">
+            <label class="f">رابط السيرفر<input type="url" data-k="store.url" dir="ltr"></label>
+            <label class="f">مفتاح الربط (من صفحة maknoonbh.com/photobooth-admin)<input type="password" data-k="store.key" dir="ltr" autocomplete="off" placeholder="pb_..."></label>
+          </div>
         </div>
         <div id="st-own">
           <div class="grid">
@@ -493,6 +500,15 @@ label.chk input{width:22px;height:22px;accent-color:#c9a96e;flex:none}
           </div>
         </div>
         <div class="btns"><button class="btn gold" id="cl-test">اختبار الاتصال</button></div>
+      </div>
+      <div class="card" id="help-store">
+        <h3>ربط البوث بمتجر مكنون (مرة واحدة فقط)</h3>
+        <div class="note">
+          1. افتح <code>maknoonbh.com/photobooth-admin</code> وادخل بحساب مدير المتجر.<br>
+          2. اضغط <b>"توليد مفتاح جديد"</b> وانسخ المفتاح.<br>
+          3. الصقه هنا في خانة "مفتاح الربط" واضغط <b>"اختبار الاتصال"</b>.<br><br>
+          <b>أين الصور؟</b> في Firebase Storage داخل مجلد <code>photobooth</code>، وكل مناسبة في مجلد يبدأ بتاريخها. احذف مجلد المناسبة عندما تنتهي، ورابطه موجود في نفس صفحة الإدارة.
+        </div>
       </div>
       <div class="card" id="help-own">
         <h3>إعداد سيرفرك الخاص (مرة واحدة فقط)</h3>
@@ -3023,7 +3039,8 @@ const DEFAULTS = () => {
     limits: { afterEnd: 'stop', endQr: true, endPrint: false, printsOver: false },
     print: { enabled: true, paper: '4x6', stripCopies: 2 },
     share: { qr: true, pageUrl: '' },
-    storage: 'own',
+    storage: 'store',
+    store: { url: 'https://europe-west1-maknoon-store.cloudfunctions.net/photobooth', key: '' },
     server: { url: '', key: '' },
     cloud: { name: '', preset: '' },
     kiosk: { fullscreen: true, wake: true },
@@ -3037,6 +3054,7 @@ function loadSettings() {
   if (!s.themes.some(t => t.id === s.activeTheme)) s.activeTheme = s.themes[0].id;
   if (!s.share.pageUrl && /^https?:/.test(location.protocol)) s.share.pageUrl = new URL('p.html', location.href).href;
   // when the booth runs from the owner's own hosting, its api.php sits next to it
+  if (s.storage === 'own' && !s.server.url && !s.server.key) s.storage = 'store';
   if (!s.server.url && location.protocol === 'https:' && !/\.github\.io$/.test(location.hostname)) s.server.url = new URL('api.php', location.href).href;
   return s;
 }
@@ -3055,7 +3073,9 @@ const printLimit = () => (pkg()?.prints || 0) + EV.extraPrints;
 const photosLeft = () => Math.max(0, photoLimit() - EV.taken);
 const printsLeft = () => Math.max(0, printLimit() - EV.printed);
 const overtime = () => photosLeft() <= 0;
-const cloudReady = () => S.storage === 'cloudinary' ? !!(S.cloud.name && S.cloud.preset) : !!(/^https:\/\//.test(S.server.url) && S.server.key);
+const cloudReady = () => S.storage === 'cloudinary' ? !!(S.cloud.name && S.cloud.preset)
+  : S.storage === 'store' ? !!(/^https:\/\//.test(S.store.url) && S.store.key)
+  : !!(/^https:\/\//.test(S.server.url) && S.server.key);
 const eventTag = () => 'ev_' + EV.id;
 /* folder name on the own server: date + event id, e.g. 2026-12-09_ab12cd3 */
 const eventFolder = () => new Date(EV.startedAt).toISOString().slice(0, 10) + '_' + EV.id;
@@ -3238,14 +3258,30 @@ async function ownApi(fields, file) {
     return j;
   } finally { clearTimeout(to); }
 }
+/* Maknoon store: Firebase function, JSON body with the photo as base64 */
+async function storeApi(fields) {
+  const ctl = new AbortController(); const to = setTimeout(() => ctl.abort(), 60000);
+  try {
+    const r = await fetch(S.store.url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.assign({ key: S.store.key }, fields)), signal: ctl.signal });
+    const j = await r.json().catch(() => ({ ok: false, error: 'HTTP ' + r.status }));
+    if (!r.ok || !j.ok) throw new Error(j.error || ('HTTP ' + r.status));
+    return j;
+  } finally { clearTimeout(to); }
+}
+const blobToB64 = b => new Promise((res, rej) => { const fr = new FileReader(); fr.onload = () => res(String(fr.result).split(',')[1]); fr.onerror = rej; fr.readAsDataURL(b); });
 async function serverUpload(blob, opts = {}) {
   if (S.storage === 'cloudinary') return cloudUpload(blob, opts);
+  if (S.storage === 'store') {
+    const j = await storeApi({ action: 'upload', event: opts.event || 'test', image: await blobToB64(blob) });
+    return { own: true, via: 'store', publicId: j.id, page: j.page, deleteToken: j.delete_token };
+  }
   const j = await ownApi({ action: 'upload', event: opts.event || 'test' }, blob);
   return { own: true, publicId: j.id, url: j.url, page: j.page, deleteToken: j.delete_token };
 }
 async function serverDelete(up) {
   if (!up?.deleteToken) return false;
   if (!up.own) return cloudDelete(up.deleteToken);
+  if (up.via === 'store') { try { await storeApi({ action: 'delete', id: up.publicId, token: up.deleteToken }); return true; } catch { return false; } }
   try { await ownApi({ action: 'delete', id: up.publicId, token: up.deleteToken }); return true; } catch { return false; }
 }
 async function cloudUpload(blob, { tags = [], minimal = false } = {}) {
@@ -3737,27 +3773,29 @@ $$('[data-pv]').forEach(b => b.onclick = () => { pvMode = b.dataset.pv; drawPrev
 
 /* ---- cloud ---- */
 function renderCloudStatus() {
-  const own = S.storage !== 'cloudinary';
-  $$('input[name=storage]').forEach(r => r.checked = r.value === (own ? 'own' : 'cloudinary'));
-  $('#st-own').hidden = $('#help-own').hidden = !own;
-  $('#st-cloud').hidden = $('#help-cloud').hidden = $('#help-page').hidden = own;
+  const mode = ['store', 'own', 'cloudinary'].includes(S.storage) ? S.storage : 'store';
+  $$('input[name=storage]').forEach(r => r.checked = r.value === mode);
+  $('#st-store').hidden = $('#help-store').hidden = mode !== 'store';
+  $('#st-own').hidden = $('#help-own').hidden = mode !== 'own';
+  $('#st-cloud').hidden = $('#help-cloud').hidden = $('#help-page').hidden = mode !== 'cloudinary';
   const s = $('#cl-status');
   if (!cloudReady()) { s.className = 'status bad'; s.textContent = 'غير مُعدّ — لن يظهر رمز QR'; }
   else { s.className = 'status ok'; s.textContent = 'مُعدّ ✓'; }
 }
 $$('input[name=storage]').forEach(r => r.onchange = () => { S.storage = r.value; save(); renderCloudStatus(); toast('تم الحفظ ✓', 1000); });
-const OWN_ERR = { 'Wrong key': 'المفتاح السري لا يطابق config.php', 'Set PB_SECRET_KEY in config.php first': 'غيّر المفتاح السري في config.php أولاً', 'photos folder is not writable': 'مجلد photos لا يقبل الكتابة — اجعل صلاحياته 755', 'Cannot create photos folder': 'تعذّر إنشاء مجلد photos على السيرفر' };
+const OWN_ERR = { 'Photobooth key not set': 'لم يُولَّد مفتاح بعد في صفحة photobooth-admin', 'Wrong key': 'المفتاح لا يطابق المحفوظ', 'Set PB_SECRET_KEY in config.php first': 'غيّر المفتاح السري في config.php أولاً', 'photos folder is not writable': 'مجلد photos لا يقبل الكتابة — اجعل صلاحياته 755', 'Cannot create photos folder': 'تعذّر إنشاء مجلد photos على السيرفر' };
 $('#cl-test').onclick = async () => {
-  if (!cloudReady()) return toast(S.storage === 'cloudinary' ? 'أدخل Cloud name و Upload preset أولاً' : 'أدخل رابط api.php (يبدأ بـ https) والمفتاح السري أولاً');
+  if (!cloudReady()) return toast(S.storage === 'cloudinary' ? 'أدخل Cloud name و Upload preset أولاً' : S.storage === 'store' ? 'الصق مفتاح الربط من صفحة photobooth-admin أولاً' : 'أدخل رابط api.php (يبدأ بـ https) والمفتاح السري أولاً');
   const btn = $('#cl-test'); btn.disabled = true; btn.textContent = 'جاري الاختبار…';
   try {
-    if (S.storage !== 'cloudinary') await ownApi({ action: 'test' });
+    if (S.storage === 'own') await ownApi({ action: 'test' });
+    if (S.storage === 'store') await storeApi({ action: 'test' });
     const c = document.createElement('canvas'); c.width = 64; c.height = 64; const x = c.getContext('2d'); x.fillStyle = '#c9a96e'; x.fillRect(0, 0, 64, 64);
     const up = await serverUpload(await toBlob(c), { tags: ['photobooth_test'], event: 'test' });
     const del = await serverDelete(up);
     toast(del ? 'الاتصال يعمل ✓ والرفع والحذف يعملان ✓' : 'الاتصال يعمل ✓ — لكن الحذف لا يعمل' + (S.storage === 'cloudinary' ? ': فعّل "Return delete token" في الـ preset' : ''), 6000);
   } catch (e) {
-    const m = e.name === 'AbortError' ? 'انتهت المهلة' : (OWN_ERR[e.message] || (e.message === 'Failed to fetch' ? 'لم يصل للسيرفر — تأكد من الرابط وأن config.php يسمح برابط البرنامج' : e.message));
+    const m = e.name === 'AbortError' ? 'انتهت المهلة' : (OWN_ERR[e.message] || (e.message === 'Failed to fetch' ? 'لم يصل للسيرفر — تأكد من الرابط واتصال الإنترنت' : e.message));
     toast('فشل الاتصال: ' + m, 7000);
   }
   btn.disabled = false; btn.textContent = 'اختبار الاتصال';
