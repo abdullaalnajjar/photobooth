@@ -1,6 +1,6 @@
 // Photobooth service worker: works offline after the first visit
 const CACHE = 'photobooth-v3';
-const CORE = ['./', './index.html', './p.html', './manifest.json', './icon-192.png', './icon-512.png'];
+const CORE = ['./', './index.html', './p.html', './manifest.json', './icon-192.png', './icon-512.png', './maknoon-logo.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));

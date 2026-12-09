@@ -446,11 +446,13 @@ label.chk input{width:22px;height:22px;accent-color:#c9a96e;flex:none}
               <label class="f">شكل الإطار (عند عدم رفع إطار)<select data-t="style">
                 <option value="elegant">فاخر: إطار مزدوج وزخارف بالزوايا</option>
                 <option value="classic">كلاسيكي: حواف ملونة وشريط سفلي</option>
+                <option value="gala">غالا: بوكيه ذهبي وإطار مذهّب</option>
                 <option value="polaroid">بولارويد: إطار أبيض</option>
                 <option value="minimal">بسيط: الصورة كاملة ونص بالأسفل</option>
                 <option value="none">بدون إطار</option>
               </select></label>
             </div>
+            <label class="f" style="display:flex;gap:8px;align-items:center;margin-top:10px"><input type="checkbox" data-tc="maknoonLogo"> إظهار شعار مكنون على الصورة (اختياري)</label>
           </div>
           <div class="card">
             <h3>إطارات وصور خاصة بالثيم (اختياري)</h3>
@@ -3015,6 +3017,8 @@ const PRESETS = [
   { preset: 'navy', name: 'كحلي ليلي', primary: '#c0c7d6', bg: '#0f1b33', ink: '#ffffff', welcome: 'ابتسموا للكاميرا', font: 'Tajawal', style: 'classic' },
   { preset: 'burgundy', name: 'عنابي', primary: '#e3c08d', bg: '#4a1420', ink: '#ffffff', welcome: 'لحظة تبقى للذكرى', font: 'Amiri', style: 'elegant' },
   { preset: 'beige', name: 'بيج عصري', primary: '#8a6a4a', bg: '#e9dfd1', ink: '#3a2c1f', welcome: 'صورة للذكرى', font: 'Tajawal', style: 'minimal' },
+  { preset: 'gala', name: 'غالا ذهبي', primary: '#6e4f22', bg: '#d9b88a', ink: '#2b1d0c', welcome: 'ليلة لا تُنسى', font: 'Amiri', style: 'gala', maknoonLogo: false },
+  { preset: 'gala-night', name: 'غالا ليلي', primary: '#e2c58f', bg: '#1b1510', ink: '#f6ead2', welcome: 'ابتسموا… لحظاتكم تستحق', font: 'Amiri', style: 'gala', maknoonLogo: false },
   { preset: 'polaroid', name: 'بولارويد', primary: '#222222', bg: '#ffffff', ink: '#222222', welcome: 'قف… ابتسم… 📸', font: 'Tajawal', style: 'polaroid' },
   { preset: 'party', name: 'حفلة ملونة', primary: '#ffcc33', bg: '#2a1250', ink: '#ffffff', welcome: 'يلا نصوّر! 🎉', font: 'Reem Kufi', style: 'classic' },
 ];
@@ -3118,8 +3122,9 @@ const singleFrameKey = () => S.output.orientation === 'landscape' ? 'frameSingle
 function singleRect(th) {
   const { w, h } = singleSize(); const land = w > h;
   if (asset(singleFrameKey(), th) || th.style === 'minimal' || th.style === 'none') return { x: 0, y: 0, w, h };
-  const m = Math.round(w * (th.style === 'elegant' ? 0.07 : 0.045));
-  const band = Math.round(h * (land ? 0.2 : 0.17));
+  const gala = th.style === 'gala';
+  const m = Math.round(w * (th.style === 'elegant' || gala ? (gala ? 0.1 : 0.07) : 0.045));
+  const band = Math.round(h * (land ? (gala ? 0.24 : 0.2) : (gala ? 0.25 : 0.17)));
   return { x: m, y: m, w: w - m * 2, h: h - m - band };
 }
 function stripSlot(i) { const s = OUT.strip.slot; return { x: s.x, y: s.y + i * (s.h + s.gap), w: s.w, h: s.h }; }
@@ -3144,6 +3149,29 @@ function divider(ctx, cx, y, w, color, k) {
   ctx.beginPath(); ctx.moveTo(cx - w / 2, y); ctx.lineTo(cx - 14 * k, y); ctx.moveTo(cx + 14 * k, y); ctx.lineTo(cx + w / 2, y); ctx.stroke();
   ctx.beginPath(); ctx.moveTo(cx, y - 8 * k); ctx.lineTo(cx + 8 * k, y); ctx.lineTo(cx, y + 8 * k); ctx.lineTo(cx - 8 * k, y); ctx.closePath(); ctx.fill(); ctx.restore();
 }
+const MK = new Image();
+MK.onload = () => { for (const k in thumbCache) delete thumbCache[k]; drawPreview(); };
+MK.src = 'maknoon-logo.png';
+const mkCache = {};
+function mkInk(color) { // Maknoon logo recoloured to the theme's text colour
+  if (mkCache[color]) return mkCache[color];
+  const c = document.createElement('canvas'); c.width = MK.naturalWidth; c.height = MK.naturalHeight; const x = c.getContext('2d');
+  x.drawImage(MK, 0, 0); x.globalCompositeOperation = 'source-in'; x.fillStyle = color; x.fillRect(0, 0, c.width, c.height);
+  return (mkCache[color] = c);
+}
+function rng(seed) { return () => { seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+function drawBokeh(ctx, w, h, th) { // soft golden light circles on a warm gradient
+  const g = ctx.createRadialGradient(w / 2, h * .4, 0, w / 2, h * .4, Math.max(w, h) * .75);
+  g.addColorStop(0, th.bg); g.addColorStop(1, 'rgba(0,0,0,.45)');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+  const r = rng(7), base = Math.max(w, h) / 1200;
+  for (let i = 0; i < 70; i++) {
+    const x = r() * w, y = r() * h, rad = (18 + r() * 70) * base, a = .1 + r() * .32;
+    const b = ctx.createRadialGradient(x, y, 0, x, y, rad);
+    b.addColorStop(0, `rgba(255,238,196,${a})`); b.addColorStop(.6, `rgba(255,220,150,${a * .5})`); b.addColorStop(1, 'rgba(255,220,150,0)');
+    ctx.fillStyle = b; ctx.beginPath(); ctx.arc(x, y, rad, 0, 7); ctx.fill();
+  }
+}
 function footer(ctx, area, th, k = 1) {
   const logo = asset('logo', th); const cx = area.x + area.w / 2;
   const { sub, name, date } = S.event; const ink = th.style === 'polaroid' ? '#222' : th.ink;
@@ -3155,15 +3183,17 @@ function footer(ctx, area, th, k = 1) {
     return;
   }
   const lines = [];
+  if (th.maknoonLogo && MK.naturalWidth) lines.push({ logo: true, s: area.h >= 380 ? 110 : 60, c: ink });
   if (sub) lines.push({ t: sub, s: 40, c: th.primary, w: 500 });
   lines.push({ t: name, s: 72, c: ink, w: 700 });
-  if (th.style === 'elegant') lines.push({ div: true, s: 26 });
+  if (th.style === 'elegant' || th.style === 'gala') lines.push({ div: true, s: 26 });
   if (date) lines.push({ t: date, s: 34, c: ink, w: 400 });
   const total = lines.reduce((a, l) => a + l.s * 1.35, 0) * k;
   let y = area.y + (area.h - total) / 2;
   for (const l of lines) {
     const hh = l.s * 1.35 * k;
-    if (l.div) divider(ctx, cx, y + hh / 2, area.w * 0.32, th.primary, k);
+    if (l.logo) { const lw = hh * 0.9 * MK.naturalWidth / MK.naturalHeight; ctx.drawImage(mkInk(l.c), cx - lw / 2, y + hh * 0.05, lw, hh * 0.9); }
+    else if (l.div) divider(ctx, cx, y + hh / 2, area.w * 0.32, th.primary, k);
     else drawText(ctx, l.t, cx, y + hh / 2, l.s * k, l.c, l.w, th, area.w * 0.88);
     y += hh;
   }
@@ -3175,7 +3205,15 @@ function corner(ctx, x, y, sx, sy, len, color, k) {
   ctx.beginPath(); ctx.moveTo(0, -9 * k); ctx.lineTo(9 * k, 0); ctx.lineTo(0, 9 * k); ctx.lineTo(-9 * k, 0); ctx.closePath(); ctx.fill();
   ctx.restore();
 }
+function gilt(ctx, r, th, k) {
+  const g = 22 * k;
+  const grad = ctx.createLinearGradient(r.x - g, r.y - g, r.x + r.w + g, r.y + r.h + g);
+  grad.addColorStop(0, '#f6e2a8'); grad.addColorStop(.5, th.primary); grad.addColorStop(1, '#f6e2a8');
+  ctx.save(); ctx.strokeStyle = grad; ctx.lineWidth = g; ctx.strokeRect(r.x - g / 2, r.y - g / 2, r.w + g, r.h + g);
+  ctx.strokeStyle = th.primary; ctx.lineWidth = 2 * k; ctx.strokeRect(r.x - g - 4 * k, r.y - g - 4 * k, r.w + 2 * g + 8 * k, r.h + 2 * g + 8 * k); ctx.restore();
+}
 function decorate(ctx, r, th, k) {
+  if (th.style === 'gala') { gilt(ctx, r, th, k); return; }
   if (th.style === 'classic') { ctx.strokeStyle = th.primary; ctx.lineWidth = 3 * k; ctx.strokeRect(r.x - 10 * k, r.y - 10 * k, r.w + 20 * k, r.h + 20 * k); }
   if (th.style === 'elegant') {
     const g1 = 14 * k, g2 = 26 * k;
@@ -3189,7 +3227,7 @@ function decorate(ctx, r, th, k) {
 function composeSingle(src, mirror, th) {
   const { w, h } = singleSize(); const c = document.createElement('canvas'); c.width = w; c.height = h; const ctx = c.getContext('2d');
   const frame = asset(singleFrameKey(), th); const r = singleRect(th); const k = Math.min(w, h) / 1200;
-  ctx.fillStyle = th.style === 'polaroid' ? '#ffffff' : th.bg; ctx.fillRect(0, 0, w, h);
+  if (th.style === 'gala') drawBokeh(ctx, w, h, th); else { ctx.fillStyle = th.style === 'polaroid' ? '#ffffff' : th.bg; ctx.fillRect(0, 0, w, h); }
   drawCover(ctx, src, r, mirror);
   if (frame) { ctx.drawImage(frame, 0, 0, w, h); return c; }
   if (th.style === 'minimal') {
@@ -3198,7 +3236,7 @@ function composeSingle(src, mirror, th) {
     footer(ctx, { x: 0, y: h * 0.8, w, h: h * 0.18 }, Object.assign({}, th, { ink: '#fff', primary: '#fff' }), k * 0.85);
   } else if (th.style !== 'none') {
     decorate(ctx, r, th, k);
-    const top = r.y + r.h + (th.style === 'elegant' ? 30 * k : 10 * k);
+    const top = r.y + r.h + (th.style === 'gala' ? 46 * k : th.style === 'elegant' ? 30 * k : 10 * k);
     footer(ctx, { x: 0, y: top, w, h: h - top }, th, k);
   }
   return c;
@@ -3206,11 +3244,12 @@ function composeSingle(src, mirror, th) {
 function composeStrip(shots, mirror, th) {
   const { w, h } = OUT.strip; const c = document.createElement('canvas'); c.width = w; c.height = h; const ctx = c.getContext('2d');
   const frame = asset('frameStrip', th);
-  ctx.fillStyle = th.style === 'polaroid' ? '#ffffff' : th.bg; ctx.fillRect(0, 0, w, h);
+  if (th.style === 'gala') drawBokeh(ctx, w, h, th); else { ctx.fillStyle = th.style === 'polaroid' ? '#ffffff' : th.bg; ctx.fillRect(0, 0, w, h); }
   shots.forEach((s, i) => drawCover(ctx, s, stripSlot(i), mirror));
   if (frame) { ctx.drawImage(frame, 0, 0, w, h); return c; }
+  if (th.style === 'gala') shots.forEach((_, i) => gilt(ctx, stripSlot(i), th, 0.6));
   if (th.style === 'classic' || th.style === 'elegant') shots.forEach((_, i) => { const r = stripSlot(i); ctx.strokeStyle = th.primary; ctx.lineWidth = 2; ctx.strokeRect(r.x - 6, r.y - 6, r.w + 12, r.h + 12); });
-  const last = stripSlot(3); const fy = last.y + last.h + 10;
+  const last = stripSlot(3); const fy = last.y + last.h + (th.style === 'gala' ? 34 : 10);
   footer(ctx, { x: 0, y: fy, w, h: h - fy }, th, 0.72);
   return c;
 }
@@ -3234,7 +3273,7 @@ function samplePhoto(w, h, seed = 0) {
 const thumbCache = {};
 async function themeThumb(th) {
   await loadThemeAssets(th);
-  const key = [th.primary, th.bg, th.ink, th.font, th.style, S.output.orientation, S.event.name, S.event.sub, S.event.date, !!asset(singleFrameKey(), th), !!asset('logo', th)].join('|');
+  const key = [th.primary, th.bg, th.ink, th.font, th.style, S.output.orientation, S.event.name, S.event.sub, S.event.date, !!asset(singleFrameKey(), th), !!asset('logo', th), !!th.maknoonLogo].join('|');
   if (thumbCache[th.id]?.key === key) return thumbCache[th.id].url;
   const c = scaleCanvas(composeSingle(samplePhoto(900, 700, th.name.length), false, th), 0.25);
   const url = c.toDataURL('image/jpeg', .8); thumbCache[th.id] = { key, url }; return url;
@@ -3701,6 +3740,7 @@ async function renderThemes() {
   const th = editTheme();
   $('#th-edit-title').textContent = 'تعديل الثيم: ' + th.name;
   $$('[data-t]').forEach(el => { el.value = th[el.dataset.t] ?? ''; el.oninput = el.onchange = () => { th[el.dataset.t] = el.value; save(); drawPreview(); clearTimeout(renderThemes._t); renderThemes._t = setTimeout(refreshThumb, 400); }; });
+  $$('[data-tc]').forEach(el => { el.checked = !!th[el.dataset.tc]; el.onchange = () => { th[el.dataset.tc] = el.checked; save(); drawPreview(); clearTimeout(renderThemes._t); renderThemes._t = setTimeout(refreshThumb, 400); }; });
   renderUploads(); await loadThemeAssets(th); drawPreview();
 }
 async function refreshThumb() { const th = editTheme(); const card = $(`#themes .th[data-id="${th.id}"]`); if (!card) return; $('img', card).src = await themeThumb(th); $('.nm span', card).textContent = th.name; $('#th-edit-title').textContent = 'تعديل الثيم: ' + th.name; }
