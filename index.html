@@ -3336,7 +3336,7 @@ async function kioskOn() {
 }
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && S.kiosk.wake && !wakeLock) kioskOn(); });
 history.pushState({ k: 1 }, ''); addEventListener('popstate', () => { history.pushState({ k: 1 }, ''); if (!$('#admin').classList.contains('on') && current !== 'review') go('start'); });
-addEventListener('contextmenu', e => e.preventDefault());
+addEventListener('contextmenu', e => { if (!e.target.closest || !e.target.closest('input,textarea')) e.preventDefault(); });
 
 /* ================= screens ================= */
 let current = 'start';

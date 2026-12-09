@@ -1,5 +1,5 @@
 // Photobooth service worker: works offline after the first visit
-const CACHE = 'photobooth-v2';
+const CACHE = 'photobooth-v3';
 const CORE = ['./', './index.html', './p.html', './manifest.json', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {
