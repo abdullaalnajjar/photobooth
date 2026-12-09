@@ -452,7 +452,7 @@ label.chk input{width:22px;height:22px;accent-color:#c9a96e;flex:none}
                 <option value="none">بدون إطار</option>
               </select></label>
             </div>
-            <label class="f" style="display:flex;gap:8px;align-items:center;margin-top:10px"><input type="checkbox" data-tc="maknoonLogo"> إظهار شعار مكنون على الصورة (اختياري)</label>
+            <label class="f" style="display:flex;gap:8px;align-items:center;margin-top:10px"><input type="checkbox" data-tc="maknoonLogo"> إظهار شعار مكنون (أزل العلامة لحذفه من هذا الثيم)</label>
           </div>
           <div class="card">
             <h3>إطارات وصور خاصة بالثيم (اختياري)</h3>
@@ -546,6 +546,7 @@ label.chk input{width:22px;height:22px;accent-color:#c9a96e;flex:none}
       <p class="lead">الطباعة تتم عبر نظام الطباعة في أندرويد إلى أي طابعة على نفس الشبكة.</p>
       <div class="card">
         <label class="chk"><input type="checkbox" data-k="print.enabled">إظهار زر الطباعة للضيوف</label>
+        <label class="chk"><input type="checkbox" data-k="print.auto">طباعة تلقائية بعد التقاط كل صورة</label>
         <div class="grid">
           <label class="f">مقاس الورق<select data-k="print.paper">
             <option value="4x6">4×6 بوصة (10×15 سم) — الأشهر</option>
@@ -3022,7 +3023,7 @@ const PRESETS = [
   { preset: 'polaroid', name: 'بولارويد', primary: '#222222', bg: '#ffffff', ink: '#222222', welcome: 'قف… ابتسم… 📸', font: 'Tajawal', style: 'polaroid' },
   { preset: 'party', name: 'حفلة ملونة', primary: '#ffcc33', bg: '#2a1250', ink: '#ffffff', welcome: 'يلا نصوّر! 🎉', font: 'Reem Kufi', style: 'classic' },
 ];
-const presetTheme = p => Object.assign({ id: 'pre-' + p.preset, guest: false }, clone(p));
+const presetTheme = p => Object.assign({ id: 'pre-' + p.preset, guest: false, maknoonLogo: true }, clone(p));
 
 /* ================= settings ================= */
 const DEFAULTS = () => {
@@ -3041,7 +3042,7 @@ const DEFAULTS = () => {
     output: { orientation: 'portrait' },
     behavior: { allowDelete: true, deleteRefund: true, sound: true, showLeft: true, reviewTimeout: 45 },
     limits: { afterEnd: 'stop', endQr: true, endPrint: false, printsOver: false },
-    print: { enabled: true, paper: '4x6', stripCopies: 2 },
+    print: { enabled: true, auto: false, paper: '4x6', stripCopies: 2 },
     share: { qr: true, pageUrl: '' },
     storage: 'store',
     store: { url: 'https://europe-west1-maknoon-store.cloudfunctions.net/photobooth', key: '' },
@@ -3057,7 +3058,7 @@ function loadSettings() {
   if (!s.themes.some(t => t.guest)) s.themes[0].guest = true;
   if (!s.themes.some(t => t.id === s.activeTheme)) s.activeTheme = s.themes[0].id;
   // one-time update: gala presets show the Maknoon logo by default, on themes saved before this change too
-  if (!s.galaLogoV2) { for (const t of s.themes) if (t.style === 'gala' && t.preset) t.maknoonLogo = true; s.galaLogoV2 = true; }
+  if (!s.logoAllV3) { for (const t of s.themes) if (t.style !== 'none') t.maknoonLogo = true; s.logoAllV3 = true; }
   if (!s.share.pageUrl && /^https?:/.test(location.protocol)) s.share.pageUrl = new URL('p.html', location.href).href;
   // when the booth runs from the owner's own hosting, its api.php sits next to it
   if (s.storage === 'own' && !s.server.url && !s.server.key) s.storage = 'store';
@@ -3186,7 +3187,7 @@ function footer(ctx, area, th, k = 1) {
     return;
   }
   const lines = [];
-  if (th.maknoonLogo && MK.naturalWidth) lines.push({ logo: true, s: area.h >= 380 ? 110 : th.style === 'gala' ? 100 : 60, c: ink });
+  if (th.maknoonLogo && MK.naturalWidth) lines.push({ logo: true, s: area.h >= 380 ? 110 : area.h >= 300 ? 100 : 80, c: ink });
   if (sub) lines.push({ t: sub, s: 40, c: th.primary, w: 500 });
   lines.push({ t: name, s: 72, c: ink, w: 700 });
   if (th.style === 'elegant' || th.style === 'gala') lines.push({ div: true, s: 26 });
@@ -3571,6 +3572,7 @@ function showReview() {
   const img = $('#result'); if (img._u) URL.revokeObjectURL(img._u); img._u = url; img.src = url;
   renderReviewButtons(); renderQr();
   go('review'); restartReviewTimer();
+  if (S.print.auto && printAllowed(p) && !p.autoPrinted) { p.autoPrinted = true; setTimeout(() => { if (pending === p) $('#r-print').click(); }, 700); }
 }
 function renderReviewButtons() {
   const p = pending; const canPrint = printAllowed(p);
