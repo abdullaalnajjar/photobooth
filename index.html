@@ -3244,7 +3244,18 @@ function composeSingle(src, mirror, th) {
   }
   return c;
 }
+/* gala: 4 shots as one collage (1 large photo on top, 3 small below), portrait 1200x1800 */
+function composeCollage(shots, mirror, th) {
+  const W = 1200, H = 1800; const c = document.createElement('canvas'); c.width = W; c.height = H; const ctx = c.getContext('2d');
+  drawBokeh(ctx, W, H, th);
+  const big = { x: 80, y: 90, w: 1040, h: 860 };
+  drawCover(ctx, shots[0], big, mirror); gilt(ctx, big, th, 1);
+  [1, 2, 3].forEach((i, j) => { const r = { x: 80 + j * 360, y: 1050, w: 320, h: 380 }; drawCover(ctx, shots[i], r, mirror); gilt(ctx, r, th, 0.5); });
+  footer(ctx, { x: 0, y: 1470, w: W, h: 320 }, th, 0.9);
+  return c;
+}
 function composeStrip(shots, mirror, th) {
+  if (th.style === 'gala') return composeCollage(shots, mirror, th);
   const { w, h } = OUT.strip; const c = document.createElement('canvas'); c.width = w; c.height = h; const ctx = c.getContext('2d');
   const frame = asset('frameStrip', th);
   if (th.style === 'gala') drawBokeh(ctx, w, h, th); else { ctx.fillStyle = th.style === 'polaroid' ? '#ffffff' : th.bg; ctx.fillRect(0, 0, w, h); }
@@ -3257,7 +3268,7 @@ function composeStrip(shots, mirror, th) {
   return c;
 }
 function printSheetFor(canvas, mode) {
-  if (mode !== 'strip') return canvas;
+  if (mode !== 'strip' || canvas.width !== OUT.strip.w) return canvas;
   const copies = +S.print.stripCopies || 2; const c = document.createElement('canvas'); c.width = 1200; c.height = 1800; const ctx = c.getContext('2d');
   ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, 1200, 1800);
   if (copies === 2) { ctx.drawImage(canvas, 0, 0, 600, 1800); ctx.drawImage(canvas, 600, 0, 600, 1800); ctx.fillStyle = '#ccc'; ctx.fillRect(599, 0, 2, 20); ctx.fillRect(599, 1780, 2, 20); }
@@ -3810,7 +3821,7 @@ function drawPreview() {
   const cv = $('#preview-canvas'); if (!cv || !$('#admin').classList.contains('on')) return;
   const th = editTheme(); const out = pvMode === 'strip' ? composeStrip([0, 1, 2, 3].map(i => samplePhoto(800, 520, i)), false, th) : composeSingle(samplePhoto(1600, 1200), false, th);
   cv.width = out.width; cv.height = out.height; cv.getContext('2d').drawImage(out, 0, 0);
-  cv.style.maxWidth = pvMode === 'strip' ? '140px' : (out.width > out.height ? '320px' : '280px');
+  cv.style.maxWidth = pvMode === 'strip' ? (out.width > 600 ? '240px' : '140px') : (out.width > out.height ? '320px' : '280px');
 }
 $$('[data-pv]').forEach(b => b.onclick = () => { pvMode = b.dataset.pv; drawPreview(); });
 
