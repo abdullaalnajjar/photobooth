@@ -3186,7 +3186,7 @@ function footer(ctx, area, th, k = 1) {
     return;
   }
   const lines = [];
-  if (th.maknoonLogo && MK.naturalWidth) lines.push({ logo: true, s: area.h >= 380 ? 110 : 60, c: ink });
+  if (th.maknoonLogo && MK.naturalWidth) lines.push({ logo: true, s: area.h >= 380 ? 110 : th.style === 'gala' ? 100 : 60, c: ink });
   if (sub) lines.push({ t: sub, s: 40, c: th.primary, w: 500 });
   lines.push({ t: name, s: 72, c: ink, w: 700 });
   if (th.style === 'elegant' || th.style === 'gala') lines.push({ div: true, s: 26 });
@@ -3250,8 +3250,8 @@ function composeCollage(shots, mirror, th) {
   drawBokeh(ctx, W, H, th);
   const big = { x: 80, y: 90, w: 1040, h: 860 };
   drawCover(ctx, shots[0], big, mirror); gilt(ctx, big, th, 1);
-  [1, 2, 3].forEach((i, j) => { const r = { x: 80 + j * 360, y: 1050, w: 320, h: 380 }; drawCover(ctx, shots[i], r, mirror); gilt(ctx, r, th, 0.5); });
-  footer(ctx, { x: 0, y: 1470, w: W, h: 320 }, th, 0.9);
+  [1, 2, 3].forEach((i, j) => { const r = { x: 80 + j * 360, y: 1050, w: 320, h: 340 }; drawCover(ctx, shots[i], r, mirror); gilt(ctx, r, th, 0.5); });
+  footer(ctx, { x: 0, y: 1430, w: W, h: 360 }, th, 0.9);
   return c;
 }
 function composeStrip(shots, mirror, th) {
