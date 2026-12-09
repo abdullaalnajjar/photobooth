@@ -1,0 +1,56 @@
+name: Build print app (APK)
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'print-app/**'
+      - '.github/workflows/print-app.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: print-app
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      # Keep the same signing key between builds so updates install over the old app.
+      - uses: actions/cache@v4
+        with:
+          path: ~/.android/debug.keystore
+          key: maknoon-print-debug-keystore-v1
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Build APK
+        run: gradle -p print-app assembleDebug --no-daemon --stacktrace
+
+      - name: Publish to the "print-app" release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp print-app/app/build/outputs/apk/debug/app-debug.apk maknoon-print.apk
+          gh release delete print-app --yes --cleanup-tag || true
+          gh release create print-app maknoon-print.apk \
+            --title "مكنون للطباعة (تطبيق أندرويد)" \
+            --notes "تطبيق الطباعة الصامتة للبوث. حمّل maknoon-print.apk على جوال البوث وثبّته. بناء رقم ${{ github.run_number }}." \
+            --latest=false
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: maknoon-print-apk
+          path: maknoon-print.apk

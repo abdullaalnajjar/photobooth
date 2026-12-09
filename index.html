@@ -543,8 +543,25 @@ label.chk input{width:22px;height:22px;accent-color:#c9a96e;flex:none}
     <!-- PRINT -->
     <section class="tab" data-tab="print">
       <h2>الطباعة</h2>
-      <p class="lead">الطباعة تتم عبر نظام الطباعة في أندرويد إلى أي طابعة على نفس الشبكة.</p>
+      <p class="lead">اختر طريقة الطباعة: تطبيق مكنون للطباعة (صامت وبجودة الصور)، أو نافذة الطباعة في أندرويد.</p>
       <div class="card">
+        <label class="f">طريقة الطباعة<select data-k="print.method" id="print-method">
+          <option value="app">تطبيق مكنون للطباعة (صامت، موصى به)</option>
+          <option value="android">نافذة الطباعة في أندرويد</option>
+        </select></label>
+        <div id="print-app-box">
+          <div class="btns"><button class="btn sm" id="print-app-check">فحص تطبيق الطباعة</button>
+            <a class="btn sm" href="https://github.com/abdullaalnajjar/photobooth/releases/download/print-app/maknoon-print.apk" target="_blank" rel="noopener" style="text-decoration:none">تحميل التطبيق (APK)</a></div>
+          <div class="note" id="print-app-status" style="margin:10px 0">اضغط "فحص تطبيق الطباعة" للتأكد أن التطبيق يعمل والطابعة جاهزة.</div>
+          <div class="note" style="margin-bottom:14px">
+            <b>الإعداد مرة واحدة على جوال البوث:</b><br>
+            1. حمّل التطبيق من الزر أعلاه وثبّته (اسمح بالتثبيت من Chrome عندما يطلب أندرويد ذلك).<br>
+            2. افتح <b>مكنون للطباعة</b> واضغط <b>ابحث عن الطابعة</b>، ثم <b>طباعة صفحة تجريبية</b>.<br>
+            3. اضغط <b>استثناء من توفير البطارية</b> حتى يبقى يعمل في الخلفية.<br>
+            4. ارجع للبوث واضغط <b>فحص تطبيق الطباعة</b>. إذا سألك Chrome عن السماح بالوصول للأجهزة على الشبكة المحلية، اختر <b>سماح</b>.<br>
+            مقاس الورق يُضبط تلقائياً حسب الورق الموجود في الطابعة، ويُرسل بدون هوامش وبأعلى جودة.
+          </div>
+        </div>
         <label class="chk"><input type="checkbox" data-k="print.enabled">إظهار زر الطباعة للضيوف</label>
         <label class="chk"><input type="checkbox" data-k="print.auto">طباعة تلقائية بعد التقاط كل صورة</label>
         <div class="grid">
@@ -558,8 +575,8 @@ label.chk input{width:22px;height:22px;accent-color:#c9a96e;flex:none}
           </select></label>
         </div>
         <div class="btns"><button class="btn sm" id="print-test">طباعة صفحة تجريبية</button></div>
-        <div class="note" style="margin-top:14px">
-          <b>إعداد الطابعة مرة واحدة على الجهاز:</b><br>
+        <div class="note" style="margin-top:14px" id="print-android-note">
+          <b>إعداد الطابعة مرة واحدة على الجهاز (لطريقة نافذة أندرويد):</b><br>
           • طابعة Wi‑Fi: ثبّت <b>Mopria Print Service</b> أو إضافة الشركة (Canon Print Service / HP Print Service) من متجر Play.<br>
           • Canon SELPHY: وصّلها بنفس شبكة Wi‑Fi واخترها من نافذة الطباعة.<br>
           • في نافذة الطباعة اختر المقاس 4×6 و"بدون هوامش" مرة واحدة، وسيتذكرها أندرويد.<br>
@@ -3042,7 +3059,7 @@ const DEFAULTS = () => {
     output: { orientation: 'portrait' },
     behavior: { allowDelete: true, deleteRefund: true, sound: true, showLeft: true, reviewTimeout: 45 },
     limits: { afterEnd: 'stop', endQr: true, endPrint: false, printsOver: false },
-    print: { enabled: true, auto: false, paper: '4x6', stripCopies: 2 },
+    print: { enabled: true, auto: false, paper: '4x6', stripCopies: 2, method: 'android', appUrl: 'http://127.0.0.1:8765' },
     share: { qr: true, pageUrl: '' },
     storage: 'store',
     store: { url: 'https://europe-west1-maknoon-store.cloudfunctions.net/photobooth', key: '' },
@@ -3595,7 +3612,8 @@ $('#r-print').onclick = async () => {
   const p = pending; if (!p || !printAllowed(p)) return; restartReviewTimer();
   EV.printed += 1; saveEv(); p.printedNow++;
   if (pending === p) renderReviewButtons();
-  doPrint(p.printCanvas);
+  const ok = await doPrint(p.printCanvas);
+  if (ok === false) { EV.printed = Math.max(0, EV.printed - 1); saveEv(); p.printedNow = Math.max(0, p.printedNow - 1); if (pending === p) renderReviewButtons(); renderDash(); return; }
   if (p.id) { const rec = await DB.getPhoto(p.id).catch(() => null); if (rec) { rec.printed = p.printedNow; await DB.putPhoto(rec).catch(() => {}); } }
 };
 $('#r-delete').onclick = () => { restartReviewTimer(); $('#confirm').classList.add('on'); };
@@ -3621,6 +3639,7 @@ function setPageSize(landscape) {
   $('#page-size').textContent = `@page{size:${landscape ? b + ' ' + a : a + ' ' + b};margin:0}`;
 }
 async function doPrint(canvas) {
+  if (S.print.method === 'app') return printViaApp(canvas);
   setPageSize(canvas.width > canvas.height);
   const blob = await toBlob(canvas, 'image/jpeg', .95); const url = URL.createObjectURL(blob);
   const area = $('#print-area'); area.innerHTML = ''; const img = new Image(); img.src = url; area.append(img);
@@ -3628,6 +3647,47 @@ async function doPrint(canvas) {
   toast('جاري فتح نافذة الطباعة…');
   await sleep(150); window.print();
   setTimeout(() => { area.innerHTML = ''; URL.revokeObjectURL(url); }, 4000);
+  return true;
+}
+/* silent printing through the "مكنون للطباعة" Android app (local server on this phone) */
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const printAppUrl = () => (S.print.appUrl || 'http://127.0.0.1:8765').replace(/\/+$/, '');
+let printQueue = Promise.resolve();
+function printViaApp(canvas) {
+  const job = printQueue.then(async () => {
+    const blob = await toBlob(canvas, 'image/jpeg', .97);
+    toast('جاري إرسال الصورة للطابعة…', 60000);
+    try {
+      const r = await fetch(printAppUrl() + '/print', { method: 'POST', headers: { 'Content-Type': 'image/jpeg' }, body: blob });
+      const j = await r.json();
+      toast(j.ok ? 'تمت الطباعة ✓ الصورة تخرج من الطابعة الآن' : (j.message || 'تعذّرت الطباعة'), j.ok ? 3500 : 8000);
+      return !!j.ok;
+    } catch (e) {
+      toast('تطبيق "مكنون للطباعة" لا يستجيب. افتحه على هذا الجوال ثم حاول مرة أخرى.', 8000);
+      return false;
+    }
+  });
+  printQueue = job.catch(() => false);
+  return job;
+}
+async function checkPrintApp() {
+  const box = $('#print-app-status'); box.textContent = 'جاري الفحص…';
+  try {
+    const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 12000);
+    const r = await fetch(printAppUrl() + '/status', { signal: ctl.signal }); clearTimeout(t);
+    const j = await r.json();
+    if (!j.configured) box.innerHTML = '⚠️ التطبيق يعمل، لكن لم تُختر الطابعة بعد. افتح <b>مكنون للطباعة</b> واضغط <b>ابحث عن الطابعة</b>.';
+    else if (j.ready) box.innerHTML = `✅ التطبيق يعمل والطابعة جاهزة: <b>${esc(j.model || j.name || j.host)}</b>` + (j.media ? `<br>الورق: ${esc(paperName(j.media))}` : '') + (j.markers ? `<br>الحبر: ${esc(j.markers)}` : '');
+    else box.innerHTML = '⚠️ التطبيق يعمل، لكن: ' + esc(j.problem || 'الطابعة غير جاهزة');
+  } catch (e) {
+    box.innerHTML = '❌ لا يوجد اتصال بتطبيق <b>مكنون للطباعة</b>. تأكد أنه مثبّت ومفتوح على هذا الجوال، وإذا سألك Chrome عن الشبكة المحلية اختر <b>سماح</b>.';
+  }
+}
+const paperName = m => /100x148/.test(m) ? 'بطاقة 10×15 سم (100×148 مم)' : /54x86/.test(m) ? 'بطاقة صغيرة 5.4×8.6 سم' : /3\.5x5in/.test(m) ? 'مقاس L (9×13 سم)' : /4x6in/.test(m) ? '4×6 بوصة' : m;
+function renderPrintMethod() {
+  const app = S.print.method === 'app';
+  $('#print-app-box').style.display = app ? '' : 'none';
+  $('#print-android-note').style.display = app ? 'none' : '';
 }
 function downloadBlob(blob, name) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); }
 
@@ -3664,7 +3724,7 @@ $('#pin-cancel').onclick = () => $('#pin').classList.remove('on');
 
 /* ================= admin panel ================= */
 let editId = null;
-function openAdmin() { editId = S.activeTheme; $('#admin').classList.add('on'); bindFields(); renderDash(); renderPkgs(); renderThemes(); renderCloudStatus(); listCams(false); }
+function openAdmin() { editId = S.activeTheme; $('#admin').classList.add('on'); bindFields(); renderDash(); renderPkgs(); renderThemes(); renderCloudStatus(); renderPrintMethod(); listCams(false); }
 $('#adm-close').onclick = async () => { $('#admin').classList.remove('on'); await loadThemeAssets(theme()); go('start'); kioskOn(); };
 $('#adm-nav').onclick = e => {
   const b = e.target.closest('[data-tab]'); if (!b) return;
@@ -3686,6 +3746,7 @@ function bindFields() {
       if (k.startsWith('camera.')) stopCamera();
       if (k.startsWith('event.') || k === 'output.orientation') drawPreview();
       if (k.startsWith('cloud.')) renderCloudStatus();
+      if (k === 'print.method') renderPrintMethod();
       renderDash();
       toast('تم الحفظ ✓', 1000);
     };
@@ -3869,6 +3930,7 @@ async function listCams(ask) {
 }
 $('#cam-refresh').onclick = () => listCams(true);
 $('#print-test').onclick = () => doPrint(composeSingle(samplePhoto(1600, 1200), false, theme()));
+$('#print-app-check').onclick = checkPrintApp;
 
 /* ---- gallery ---- */
 let galUrls = [];
