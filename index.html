@@ -1,0 +1,3828 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>فوتوبوث</title>
+<meta name="theme-color" content="#14110f">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&family=Amiri:wght@400;700&family=Reem+Kufi:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --primary:#c9a96e; --bg:#14110f; --ink:#ffffff;
+  --panel:#1d1a17; --panel-2:#26221e; --line:#3a342d; --muted:#a59a8c;
+  --font:'Tajawal',system-ui,sans-serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font-family:var(--font);
+  -webkit-user-select:none;user-select:none;touch-action:manipulation;overscroll-behavior:none}
+button{font-family:inherit;cursor:pointer;border:0;color:inherit}
+input,select,textarea{font-family:inherit;-webkit-user-select:text;user-select:text}
+.screen{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;padding:max(20px,env(safe-area-inset-top)) 20px max(20px,env(safe-area-inset-bottom))}
+.screen.on{display:flex}
+
+/* ===== start ===== */
+#scr-start{background:var(--bg) center/cover no-repeat;text-align:center;gap:2.2vh}
+#scr-start::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at center,transparent 30%,rgba(0,0,0,.45));pointer-events:none}
+#scr-start.has-bg::before{background:rgba(0,0,0,.35)}
+#scr-start > *{position:relative}
+.logo{max-width:min(36vw,260px);max-height:22vh;object-fit:contain;display:none}
+.logo.on{display:block}
+.ev-sub{font-size:clamp(14px,2.2vh,22px);letter-spacing:.2em;color:var(--primary);font-weight:500;margin:0}
+.ev-sub:empty{display:none}
+.ev-name{font-size:clamp(32px,7vh,80px);font-weight:800;margin:0;line-height:1.25;max-width:92vw}
+.ev-welcome{font-size:clamp(16px,2.6vh,26px);opacity:.85;margin:0}
+.ornament{color:var(--primary);font-size:clamp(14px,2vh,20px);letter-spacing:.5em;opacity:.9}
+.btn-start{margin-top:2vh;background:var(--primary);color:var(--bg);font-size:clamp(22px,3.6vh,36px);font-weight:800;
+  padding:2.2vh 7vh;border-radius:999px;animation:pulse 2.4s infinite}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.04)}}
+.chip{display:inline-flex;align-items:center;gap:8px;background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.15);color:#fff;
+  padding:8px 16px;border-radius:999px;font-size:clamp(13px,1.9vh,18px);backdrop-filter:blur(6px)}
+.chip b{color:var(--primary);font-size:1.15em}
+#hotspot{position:fixed;top:0;left:0;width:90px;height:90px;z-index:50}
+
+/* ===== choose (mode / theme) ===== */
+#scr-choose{gap:3.5vh}
+#scr-choose h2{font-size:clamp(26px,4.5vh,44px);margin:0}
+.cards{display:flex;gap:2.5vw;flex-wrap:wrap;justify-content:center;max-width:96vw;max-height:70vh;overflow:auto;padding:6px}
+.ccard{width:clamp(140px,22vw,250px);background:var(--panel);border:2px solid var(--line);border-radius:22px;padding:14px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.6vh;font-size:clamp(17px,2.4vh,24px);font-weight:700;transition:.15s;color:#fff}
+.ccard:active{transform:scale(.96);border-color:var(--primary)}
+.ccard svg{width:46%;height:auto;stroke:var(--primary)}
+.ccard img{width:100%;border-radius:10px;display:block;box-shadow:0 6px 20px rgba(0,0,0,.4)}
+.ccard small{font-weight:400;color:var(--muted);font-size:.65em}
+.link-btn{background:none;color:var(--muted);font-size:18px;padding:10px 20px}
+
+/* ===== camera ===== */
+#scr-camera{background:#000;padding:0}
+#stage{position:relative;overflow:hidden;background:#111;border-radius:6px}
+#video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#video.mirror{transform:scaleX(-1)}
+#overlay{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;display:none}
+#overlay.on{display:block}
+#count{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:min(40vh,40vw);font-weight:800;
+  color:#fff;text-shadow:0 6px 40px rgba(0,0,0,.6);pointer-events:none;font-family:'Tajawal',sans-serif}
+#count.pop{animation:pop .9s ease-out}
+@keyframes pop{0%{transform:scale(1.6);opacity:0}25%{opacity:1}100%{transform:scale(.8);opacity:.2}}
+#flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:40}
+#flash.go{animation:flash .45s ease-out}
+@keyframes flash{0%{opacity:.95}100%{opacity:0}}
+.cam-top{position:fixed;top:max(14px,env(safe-area-inset-top));inset-inline:16px;display:flex;justify-content:space-between;align-items:center;z-index:30}
+.shots{display:flex;gap:8px}
+.shots i{width:14px;height:14px;border-radius:50%;border:2px solid #fff;display:block}
+.shots i.done{background:var(--primary);border-color:var(--primary)}
+.round{background:rgba(0,0,0,.5);width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:22px;color:#fff}
+#cam-msg{position:fixed;bottom:max(24px,env(safe-area-inset-bottom));inset-inline:0;text-align:center;font-size:clamp(18px,3vh,28px);font-weight:700;text-shadow:0 2px 12px #000;color:#fff}
+#thumbs{position:fixed;bottom:16px;inset-inline-start:16px;display:flex;gap:6px}
+#thumbs img{width:64px;height:44px;object-fit:cover;border-radius:6px;border:2px solid #fff}
+
+/* ===== review ===== */
+#scr-review{flex-direction:row;gap:3.5vw;background:var(--bg)}
+.result-wrap{flex:0 1 auto;display:flex;align-items:center;justify-content:center}
+#result{max-height:86vh;max-width:50vw;border-radius:8px;box-shadow:0 18px 60px rgba(0,0,0,.6);background:#222;display:block}
+.side{display:flex;flex-direction:column;gap:14px;width:min(360px,40vw);align-items:stretch}
+.qr-card{background:#fff;color:#111;border-radius:20px;padding:16px;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center}
+.qr-card .q{width:min(30vh,230px);aspect-ratio:1;display:flex;align-items:center;justify-content:center}
+.qr-card .q svg{width:100%;height:100%;display:block}
+.qr-card b{font-size:clamp(16px,2.4vh,21px)}
+.qr-card span{font-size:13px;color:#666}
+.spin{width:44px;height:44px;border-radius:50%;border:4px solid #ddd;border-top-color:#111;animation:sp 0.9s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.qr-retry{background:#111;color:#fff;padding:10px 18px;border-radius:12px;font-weight:700;font-size:15px}
+.big{display:flex;align-items:center;justify-content:center;gap:10px;padding:16px 18px;border-radius:16px;font-size:clamp(17px,2.5vh,22px);font-weight:700;background:var(--panel-2);border:1px solid var(--line);color:#fff}
+.big.primary{background:var(--primary);color:var(--bg);border-color:var(--primary)}
+.big.danger{background:transparent;border-color:#7a3430;color:#ff9e98}
+.big:disabled{opacity:.35}
+.big svg{width:22px;height:22px;flex:none}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.row .full{grid-column:1/-1}
+.timer-bar{height:4px;background:var(--line);border-radius:4px;overflow:hidden}
+.timer-bar i{display:block;height:100%;background:var(--primary);width:100%}
+@media (orientation:portrait){
+  #scr-review{flex-direction:column;gap:2vh;justify-content:flex-start;overflow-y:auto}
+  .result-wrap{flex:none}
+  #result{max-height:42vh;max-width:90vw}
+  .side{width:min(520px,94vw)}
+  .side.has-qr{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:start}
+  .side.has-qr .qr-card{grid-row:span 2}
+  .side.has-qr .qr-card .q{width:min(36vw,200px)}
+  .side.has-qr .row{grid-template-columns:1fr}
+  .side.has-qr .timer-bar{grid-column:1/-1}
+}
+
+/* ===== confirm modal ===== */
+#confirm{position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.7);display:none;align-items:center;justify-content:center}
+#confirm.on{display:flex}
+#confirm .box{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:26px;width:min(440px,90vw);text-align:center;color:#fff}
+#confirm h3{margin:0 0 8px;font-size:24px}
+#confirm p{margin:0 0 20px;color:var(--muted)}
+
+/* ===== message ===== */
+#scr-msg{text-align:center;gap:18px}
+#scr-msg .ico{font-size:70px}
+#scr-msg h2{margin:0;font-size:clamp(26px,4.5vh,42px)}
+#scr-msg p{margin:0;color:var(--muted);font-size:clamp(16px,2.4vh,22px);max-width:640px;line-height:1.7}
+
+/* ===== admin ===== */
+#admin{position:fixed;inset:0;z-index:100;background:#0e0c0b;display:none;color:#f3ede6;font-family:'Tajawal',system-ui,sans-serif}
+#admin.on{display:flex}
+#pin{position:fixed;inset:0;z-index:110;background:rgba(8,7,6,.96);display:none;flex-direction:column;align-items:center;justify-content:center;gap:22px;color:#fff;font-family:'Tajawal',sans-serif}
+#pin.on{display:flex}
+#pin .dots{display:flex;gap:14px}
+#pin .dots i{width:18px;height:18px;border-radius:50%;border:2px solid #c9a96e;display:block}
+#pin .dots i.f{background:#c9a96e}
+#pin .pad{display:grid;grid-template-columns:repeat(3,76px);gap:14px}
+#pin .pad button{height:76px;border-radius:50%;background:#26221e;font-size:28px;font-weight:700}
+#pin.shake .dots{animation:shake .4s}
+@keyframes shake{25%{transform:translateX(-10px)}75%{transform:translateX(10px)}}
+.adm-nav{width:230px;flex:none;background:#161311;border-inline-end:1px solid #2c2722;display:flex;flex-direction:column;padding:18px 10px;gap:4px;overflow:auto}
+.adm-nav .brand{font-weight:800;font-size:20px;padding:6px 12px 16px;color:#c9a96e}
+.adm-nav button{text-align:start;padding:12px 14px;border-radius:12px;background:none;font-size:16px;font-weight:500;color:#cfc6bb;display:flex;gap:10px;align-items:center}
+.adm-nav button.on{background:#26221e;color:#fff}
+.adm-nav .grow{flex:1}
+.adm-main{flex:1;overflow:auto;padding:26px clamp(16px,3vw,40px) 80px;-webkit-overflow-scrolling:touch}
+.adm-main h2{margin:0 0 4px;font-size:26px}
+.adm-main .lead{color:#a59a8c;margin:0 0 22px}
+.tab{display:none}.tab.on{display:block}
+.card{background:#1a1714;border:1px solid #2c2722;border-radius:16px;padding:18px;margin-bottom:16px}
+.card h3{margin:0 0 12px;font-size:17px}
+.card .hint{color:#a59a8c;margin:-6px 0 12px;font-size:14px;line-height:1.7}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
+.stat{background:#1a1714;border:1px solid #2c2722;border-radius:16px;padding:16px}
+.stat .k{color:#a59a8c;font-size:14px}
+.stat .v{font-size:34px;font-weight:800;margin-top:4px}
+.stat .v small{font-size:16px;color:#a59a8c;font-weight:500}
+.stat.alert{border-color:#7a5a20;background:#221b0f}
+.bar{height:8px;background:#2c2722;border-radius:8px;margin-top:10px;overflow:hidden}
+.bar i{display:block;height:100%;background:#c9a96e}
+label.f{display:flex;flex-direction:column;gap:6px;font-size:14px;color:#cfc6bb;margin-bottom:12px}
+label.f input:not([type=checkbox]):not([type=radio]):not([type=color]),label.f select,label.f textarea{
+  background:#0f0d0c;border:1px solid #3a342d;border-radius:10px;padding:11px 12px;color:#fff;font-size:16px;width:100%}
+label.chk{display:flex;align-items:center;gap:10px;padding:8px 0;font-size:15px}
+label.chk input{width:22px;height:22px;accent-color:#c9a96e;flex:none}
+.seg{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.seg label{flex:1;min-width:150px;border:2px solid #2c2722;border-radius:12px;padding:12px;display:flex;gap:10px;align-items:center;font-size:15px;background:#141210}
+.seg label:has(input:checked){border-color:#c9a96e}
+.seg input{accent-color:#c9a96e;width:20px;height:20px;flex:none}
+.sub-opts{border-inline-start:2px solid #2c2722;padding-inline-start:14px;margin-top:6px}
+.sub-opts.off{opacity:.4;pointer-events:none}
+.btn{background:#2c2722;padding:11px 18px;border-radius:12px;font-size:15px;font-weight:700;display:inline-flex;gap:8px;align-items:center;color:#fff}
+.btn.gold{background:#c9a96e;color:#14110f}
+.btn.red{background:#4a1f1d;color:#ffb3ae}
+.btn.sm{padding:8px 12px;font-size:14px}
+.btns{display:flex;gap:10px;flex-wrap:wrap}
+.pkgs{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+.pkg{border:2px solid #2c2722;border-radius:14px;padding:14px;background:#141210}
+.pkg.on{border-color:#c9a96e}
+.pkg .row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pkg label.f{margin-bottom:8px}
+.themes{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px;margin-bottom:16px}
+.th{border:2px solid #2c2722;border-radius:14px;overflow:hidden;background:#141210;display:flex;flex-direction:column}
+.th.edit{border-color:#c9a96e;box-shadow:0 0 0 3px rgba(201,169,110,.25)}
+.th .pv{height:150px;display:flex;align-items:center;justify-content:center;background:#0f0d0c;cursor:pointer;padding:8px}
+.th .pv img{max-height:100%;max-width:100%;border-radius:4px}
+.th .nm{padding:8px 10px 2px;font-size:14px;font-weight:700;display:flex;justify-content:space-between;gap:6px}
+.th .nm em{font-style:normal;font-size:11px;background:#c9a96e;color:#14110f;border-radius:6px;padding:1px 6px;font-weight:800;white-space:nowrap}
+.th .ctl{padding:4px 10px 10px;display:flex;flex-direction:column;gap:2px}
+.th .ctl label{display:flex;gap:8px;align-items:center;font-size:13px;color:#cfc6bb;padding:3px 0}
+.th .ctl input{accent-color:#c9a96e;width:18px;height:18px}
+.up{display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid #2c2722;flex-wrap:wrap}
+.up:last-child{border:0}
+.up .pv{width:64px;height:64px;border-radius:10px;background:#0f0d0c repeating-conic-gradient(#222 0 25%,#1a1a1a 0 50%) 0 0/16px 16px;flex:none;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.up .pv img{max-width:100%;max-height:100%}
+.up .tx{flex:1;font-size:14px;min-width:140px}
+.up .tx b{display:block;font-size:15px}
+.up .tx span{color:#a59a8c}
+.colors{display:flex;gap:14px;flex-wrap:wrap}
+.colors label{display:flex;flex-direction:column;gap:6px;align-items:center;font-size:13px;color:#cfc6bb}
+.colors input{width:56px;height:56px;border:0;border-radius:12px;padding:0;background:none}
+#preview-canvas{width:100%;max-width:300px;border-radius:10px;display:block;background:#000;margin-inline:auto}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px}
+.gal button{padding:0;border-radius:10px;overflow:hidden;aspect-ratio:2/3;background:#141210;position:relative}
+.gal img{width:100%;height:100%;object-fit:cover;display:block}
+.gal .tag{position:absolute;bottom:4px;inset-inline-start:4px;background:rgba(0,0,0,.75);font-size:11px;padding:2px 6px;border-radius:6px;color:#fff}
+.note{background:#201c18;border-inline-start:3px solid #c9a96e;padding:12px 14px;border-radius:10px;color:#d8cfc4;font-size:14px;line-height:1.9}
+.note b{color:#fff}
+.note code{background:#0f0d0c;padding:1px 6px;border-radius:5px;direction:ltr;display:inline-block}
+.inv{width:100%;border-collapse:collapse;font-size:15px}
+.inv td{padding:9px 4px;border-bottom:1px solid #2c2722}
+.inv td:last-child{text-align:left;font-weight:700;white-space:nowrap}
+.inv tr.t td{border:0;font-size:19px;color:#c9a96e}
+.status{display:inline-flex;gap:8px;align-items:center;font-size:14px;padding:6px 12px;border-radius:999px;background:#2c2722}
+.status.ok{background:#16301f;color:#8fe0a8}
+.status.bad{background:#3a1715;color:#ffb3ae}
+#viewer{position:fixed;inset:0;z-index:120;background:rgba(0,0,0,.92);display:none;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:20px}
+#viewer.on{display:flex}
+#viewer img{max-width:92vw;max-height:76vh;border-radius:8px}
+#toast{position:fixed;bottom:30px;left:50%;transform:translateX(-50%) translateY(140px);background:#26221e;color:#fff;padding:12px 22px;border-radius:999px;z-index:200;transition:.3s;font-size:15px;box-shadow:0 10px 30px rgba(0,0,0,.5);font-family:'Tajawal',sans-serif;max-width:90vw;text-align:center}
+#toast.on{transform:translateX(-50%)}
+@media (max-width:760px){
+  #admin{flex-direction:column}
+  .adm-nav{width:auto;flex-direction:row;padding:8px;overflow-x:auto;border:0;border-bottom:1px solid #2c2722}
+  .adm-nav .brand,.adm-nav .grow{display:none}
+  .adm-nav button{white-space:nowrap;padding:10px 12px;font-size:14px}
+  .theme-layout{grid-template-columns:1fr!important}
+}
+
+/* ===== print ===== */
+#print-area{display:none}
+@media print{
+  body>*:not(#print-area){display:none!important}
+  html,body{background:#fff!important;overflow:visible!important;height:auto!important}
+  #print-area{display:block!important}
+  #print-area img{display:block;width:100vw;height:100vh;object-fit:contain}
+}
+</style>
+<style id="page-size">@page{size:4in 6in;margin:0}</style>
+</head>
+<body>
+
+<!-- START -->
+<section class="screen on" id="scr-start">
+  <img class="logo" id="start-logo" alt="">
+  <p class="ev-sub" id="start-sub"></p>
+  <h1 class="ev-name" id="start-name"></h1>
+  <div class="ornament">◆ ◆ ◆</div>
+  <p class="ev-welcome" id="start-welcome"></p>
+  <button class="btn-start" id="btn-start">ابدأ التصوير</button>
+  <div class="chip" id="start-chip">متبقي <b id="start-left">0</b> صورة</div>
+</section>
+<div id="hotspot" aria-hidden="true"></div>
+
+<!-- CHOOSE (mode or theme) -->
+<section class="screen" id="scr-choose">
+  <h2 id="choose-title"></h2>
+  <div class="cards" id="choose-cards"></div>
+  <button class="link-btn" id="choose-back">رجوع</button>
+</section>
+
+<!-- CAMERA -->
+<section class="screen" id="scr-camera">
+  <div class="cam-top">
+    <button class="round" id="cam-cancel" aria-label="إلغاء">✕</button>
+    <div class="shots" id="shots"></div>
+    <span style="width:52px"></span>
+  </div>
+  <div id="stage">
+    <video id="video" playsinline muted autoplay></video>
+    <img id="overlay" alt="">
+    <div id="count"></div>
+  </div>
+  <div id="thumbs"></div>
+  <div id="cam-msg"></div>
+</section>
+<div id="flash"></div>
+
+<!-- REVIEW -->
+<section class="screen" id="scr-review">
+  <div class="result-wrap"><img id="result" alt=""></div>
+  <div class="side" id="side">
+    <div class="qr-card" id="qr-card">
+      <div class="q" id="qr"></div>
+      <b id="qr-title">امسح الرمز لتحميل صورتك</b>
+      <span id="qr-sub">افتح كاميرا جوالك ووجّهها نحو الرمز</span>
+    </div>
+    <div class="row">
+      <button class="big primary full" id="r-print"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg><span>طباعة الصورة</span></button>
+      <button class="big danger" id="r-delete"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M8 6V4h8v2M6 6l1 15h10l1-15"/></svg>حذف الصورة</button>
+      <button class="big" id="r-done"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6L9 17l-5-5"/></svg>تم</button>
+    </div>
+    <div class="chip" id="review-left" style="justify-content:center"></div>
+    <div class="timer-bar"><i id="timer-i"></i></div>
+  </div>
+</section>
+
+<div id="confirm"><div class="box">
+  <h3>حذف الصورة؟</h3>
+  <p>ستُحذف الصورة نهائياً ولن يعمل رمز التحميل.</p>
+  <div class="row"><button class="big danger" id="c-yes">نعم، احذفها</button><button class="big" id="c-no">تراجع</button></div>
+</div></div>
+
+<!-- MESSAGE -->
+<section class="screen" id="scr-msg">
+  <div class="ico" id="msg-ico">📸</div>
+  <h2 id="msg-title"></h2>
+  <p id="msg-text"></p>
+  <button class="big primary" id="msg-btn" style="display:none"></button>
+</section>
+
+<!-- PIN -->
+<div id="pin">
+  <div style="font-size:20px;font-weight:700">رمز لوحة التحكم</div>
+  <div class="dots"><i></i><i></i><i></i><i></i></div>
+  <div class="pad" id="pad"></div>
+  <button class="link-btn" id="pin-cancel">إلغاء</button>
+</div>
+
+<!-- ADMIN -->
+<div id="admin">
+  <nav class="adm-nav" id="adm-nav">
+    <div class="brand">⚙ لوحة التحكم</div>
+    <button data-tab="dash" class="on">📊 الملخص</button>
+    <button data-tab="event">🎉 المناسبة والباقة</button>
+    <button data-tab="theme">🎨 الثيمات</button>
+    <button data-tab="qr">🔗 رمز QR والسيرفر</button>
+    <button data-tab="print">🖨 الطباعة</button>
+    <button data-tab="cam">📷 الكاميرا</button>
+    <button data-tab="gallery">🖼 معرض الصور</button>
+    <button data-tab="sec">🔒 القفل والأمان</button>
+    <div class="grow"></div>
+    <button id="adm-close" style="background:#c9a96e;color:#14110f;justify-content:center;font-weight:800">▶ تشغيل البوث</button>
+  </nav>
+  <main class="adm-main">
+
+    <!-- DASH -->
+    <section class="tab on" data-tab="dash">
+      <h2>الملخص</h2>
+      <p class="lead" id="d-lead"></p>
+      <div class="card">
+        <h3>اسم المناسبة</h3>
+        <div class="grid">
+          <label class="f">الاسم الرئيسي (مثال: زواج النور من النور)<input type="text" data-k="event.name"></label>
+          <label class="f">سطر صغير فوقه (اختياري)<input type="text" data-k="event.sub" placeholder="مثال: حفل زفاف"></label>
+        </div>
+      </div>
+      <div class="grid" style="margin-bottom:16px">
+        <div class="stat" id="st-taken"><div class="k">الصور الملتقطة</div><div class="v" id="d-taken">0</div><div class="bar"><i id="d-taken-bar"></i></div></div>
+        <div class="stat"><div class="k">الصور المتبقية في الباقة</div><div class="v" id="d-left">0</div></div>
+        <div class="stat"><div class="k">المطبوعات</div><div class="v" id="d-printed">0</div><div class="bar"><i id="d-print-bar"></i></div></div>
+        <div class="stat"><div class="k">مطبوعات متبقية</div><div class="v" id="d-pleft">0</div></div>
+      </div>
+      <div class="card">
+        <h3>عند انتهاء صور الباقة</h3>
+        <div class="seg">
+          <label><input type="radio" name="afterEnd" value="stop">إيقاف التصوير ورسالة "تواصل مع المشرف"</label>
+          <label><input type="radio" name="afterEnd" value="continue">متابعة التصوير (تُحسب كصور إضافية)</label>
+        </div>
+        <div class="sub-opts" id="after-opts">
+          <label class="chk"><input type="checkbox" data-k="limits.endQr">مع رمز QR لتحميل الصور</label>
+          <label class="chk"><input type="checkbox" data-k="limits.endPrint">مع إمكانية الطباعة</label>
+        </div>
+        <hr style="border:0;border-top:1px solid #2c2722;margin:14px 0">
+        <label class="chk"><input type="checkbox" data-k="limits.printsOver">متابعة الطباعة بعد نفاد مطبوعات الباقة (تُحسب كمطبوعات إضافية)</label>
+      </div>
+      <div class="grid">
+        <div class="card">
+          <h3>رفع حد الباقة أثناء الحدث</h3>
+          <p class="hint">إذا اشترى العميل صوراً أو مطبوعات إضافية.</p>
+          <div class="btns">
+            <button class="btn gold" data-extra="photos" data-n="10">+10 صور</button>
+            <button class="btn gold" data-extra="photos" data-n="25">+25 صورة</button>
+            <button class="btn" data-extra="prints" data-n="10">+10 مطبوعات</button>
+            <button class="btn" data-extra="prints" data-n="25">+25 مطبوعة</button>
+          </div>
+        </div>
+        <div class="card">
+          <h3>فاتورة الحدث</h3>
+          <table class="inv" id="d-inv"></table>
+        </div>
+      </div>
+      <div class="card">
+        <h3>حدث جديد</h3>
+        <p class="hint">يصفّر العدادات ويبدأ حدثاً جديداً. صدّر صور الحدث الحالي أولاً من "معرض الصور".</p>
+        <button class="btn red" id="new-event">بدء حدث جديد وتصفير العدادات</button>
+      </div>
+    </section>
+
+    <!-- EVENT -->
+    <section class="tab" data-tab="event">
+      <h2>المناسبة والباقة</h2>
+      <p class="lead">بيانات المناسبة الحالية والباقة التي اختارها العميل.</p>
+      <div class="card">
+        <h3>بيانات المناسبة</h3>
+        <div class="grid">
+          <label class="f">الاسم الرئيسي (يظهر في الشاشة وعلى الصور)<input type="text" data-k="event.name"></label>
+          <label class="f">سطر صغير فوقه (اختياري)<input type="text" data-k="event.sub"></label>
+          <label class="f">التاريخ أو عبارة أسفل الاسم (اختياري)<input type="text" data-k="event.date" placeholder="12 . 12 . 2026"></label>
+          <label class="f">اسم العميل (للفاتورة فقط)<input type="text" data-k="event.client"></label>
+        </div>
+      </div>
+      <div class="card">
+        <h3>الباقات <span style="color:#a59a8c;font-weight:400;font-size:14px">— اضغط "اختيار" لتفعيل باقة الحدث</span></h3>
+        <div class="pkgs" id="pkgs"></div>
+        <div class="btns" style="margin-top:12px"><button class="btn sm" id="pkg-add">+ باقة جديدة</button></div>
+      </div>
+      <div class="card">
+        <h3>أسعار الإضافات</h3>
+        <div class="grid">
+          <label class="f">العملة<input type="text" data-k="billing.currency"></label>
+          <label class="f">سعر كل 10 صور إضافية<input type="number" step="0.5" min="0" data-k="billing.extraPhotos10" data-num></label>
+          <label class="f">سعر كل 10 مطبوعات إضافية<input type="number" step="0.5" min="0" data-k="billing.extraPrints10" data-num></label>
+        </div>
+      </div>
+    </section>
+
+    <!-- THEME -->
+    <section class="tab" data-tab="theme">
+      <h2>الثيمات</h2>
+      <p class="lead">فعّل الثيمات التي يختار منها الضيوف قبل التصوير، وحدد ثيم شاشة البداية. اضغط صورة الثيم لتعديله.</p>
+      <div class="themes" id="themes"></div>
+      <div class="btns" style="margin-bottom:16px">
+        <button class="btn sm" id="th-add">+ ثيم جديد</button>
+        <button class="btn sm" id="th-dup">نسخ الثيم المحدد</button>
+        <button class="btn sm red" id="th-del">حذف الثيم المحدد</button>
+      </div>
+      <div class="grid theme-layout" style="grid-template-columns:minmax(0,1fr) minmax(220px,320px);align-items:start">
+        <div>
+          <div class="card">
+            <h3 id="th-edit-title">تعديل الثيم</h3>
+            <label class="f">اسم الثيم<input type="text" data-t="name"></label>
+            <label class="f">النص الترحيبي<input type="text" data-t="welcome"></label>
+            <div class="colors" style="margin-bottom:12px">
+              <label>اللون الرئيسي<input type="color" data-t="primary"></label>
+              <label>الخلفية<input type="color" data-t="bg"></label>
+              <label>لون النص<input type="color" data-t="ink"></label>
+            </div>
+            <div class="grid">
+              <label class="f">الخط<select data-t="font">
+                <option value="Tajawal">تجوال (عصري)</option>
+                <option value="Amiri">أميري (كلاسيكي)</option>
+                <option value="Reem Kufi">ريم كوفي (زخرفي)</option>
+              </select></label>
+              <label class="f">شكل الإطار (عند عدم رفع إطار)<select data-t="style">
+                <option value="elegant">فاخر: إطار مزدوج وزخارف بالزوايا</option>
+                <option value="classic">كلاسيكي: حواف ملونة وشريط سفلي</option>
+                <option value="polaroid">بولارويد: إطار أبيض</option>
+                <option value="minimal">بسيط: الصورة كاملة ونص بالأسفل</option>
+                <option value="none">بدون إطار</option>
+              </select></label>
+            </div>
+          </div>
+          <div class="card">
+            <h3>إطارات وصور خاصة بالثيم (اختياري)</h3>
+            <div id="uploads"></div>
+            <div class="note" style="margin-top:12px">صمّم الإطار بنفس المقاس تماماً واترك مكان الصورة <b>شفافاً</b>. حمّل القالب، صمّم فوقه، ثم احذف طبقة القالب وصدّر PNG. الإطار المرفوع يحلّ محل شكل الإطار التلقائي.</div>
+          </div>
+        </div>
+        <div class="card" style="position:sticky;top:0">
+          <h3>معاينة</h3>
+          <div class="btns" style="margin-bottom:10px">
+            <button class="btn sm" data-pv="single">صورة</button>
+            <button class="btn sm" data-pv="strip">شريط</button>
+          </div>
+          <canvas id="preview-canvas"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- QR / SERVER -->
+    <section class="tab" data-tab="qr">
+      <h2>رمز QR والسيرفر</h2>
+      <p class="lead">كل صورة تُرفع تلقائياً على السيرفر، ويظهر للضيف رمز QR يفتح صفحة لتحميلها. يحتاج اتصال إنترنت.</p>
+      <div class="card">
+        <h3>الحالة <span class="status" id="cl-status"></span></h3>
+        <label class="chk"><input type="checkbox" data-k="share.qr">إظهار رمز QR لكل صورة</label>
+        <div class="seg" style="margin-top:6px">
+          <label><input type="radio" name="storage" value="own">سيرفري الخاص (استضافة موقعي)</label>
+          <label><input type="radio" name="storage" value="cloudinary">Cloudinary</label>
+        </div>
+        <div id="st-own">
+          <div class="grid">
+            <label class="f">رابط ملف api.php على موقعك<input type="url" data-k="server.url" dir="ltr" placeholder="https://example.com/photobooth/api.php"></label>
+            <label class="f">المفتاح السري (نفس الموجود في config.php)<input type="password" data-k="server.key" dir="ltr" autocomplete="off"></label>
+          </div>
+        </div>
+        <div id="st-cloud">
+          <div class="grid">
+            <label class="f">Cloud name<input type="text" data-k="cloud.name" dir="ltr" placeholder="مثال: dxyz123ab"></label>
+            <label class="f">Upload preset (Unsigned)<input type="text" data-k="cloud.preset" dir="ltr" placeholder="photobooth"></label>
+          </div>
+        </div>
+        <div class="btns"><button class="btn gold" id="cl-test">اختبار الاتصال</button></div>
+      </div>
+      <div class="card" id="help-own">
+        <h3>إعداد سيرفرك الخاص (مرة واحدة فقط)</h3>
+        <div class="note">
+          1. من لوحة الاستضافة (cPanel ← File Manager) ارفع مجلد <b>photobooth</b> كاملاً داخل <code>public_html</code>.<br>
+          2. افتح ملف <code>config.php</code> وغيّر <b>PB_SECRET_KEY</b> إلى مفتاح سري طويل من اختيارك.<br>
+          3. هنا اكتب الرابط <code>https://موقعك/photobooth/api.php</code> ونفس المفتاح السري، ثم اضغط "اختبار الاتصال".<br><br>
+          <b>الحذف اليدوي:</b> الصور محفوظة في <code>photobooth/photos/</code>، وكل حدث في مجلد خاص به. احذف مجلد الحدث من File Manager عندما تنتهي.
+        </div>
+      </div>
+      <div class="card" id="help-cloud">
+        <h3>إعداد Cloudinary (مرة واحدة فقط)</h3>
+        <div class="note">
+          1. سجّل حساباً مجانياً في <b>cloudinary.com</b>.<br>
+          2. من الصفحة الرئيسية (Dashboard) انسخ <b>Cloud name</b> والصقه هنا.<br>
+          3. اذهب إلى Settings ← Upload ← <b>Upload presets</b> ← Add upload preset.<br>
+          4. اختر Signing mode: <b>Unsigned</b>، واكتب اسماً للـ preset مثل <code>photobooth</code>.<br>
+          5. فعّل خيار <b>Return delete token</b> (يسمح للضيف بحذف صورته خلال 10 دقائق)، ثم احفظ.<br>
+          6. الصق اسم الـ preset هنا واضغط "اختبار الاتصال".<br><br>
+          <b>الحذف اليدوي:</b> من Cloudinary افتح Media Library، والصور تحمل وسم (tag) باسم الحدث، فتستطيع تحديدها وحذفها دفعة واحدة.
+        </div>
+      </div>
+      <div class="card" id="help-page">
+        <h3>صفحة التحميل (Cloudinary فقط)</h3>
+        <label class="f">رابط صفحة التحميل (يُملأ تلقائياً)<input type="url" data-k="share.pageUrl" dir="ltr"></label>
+        <p class="hint">هي صفحة p.html الموجودة مع البرنامج على نفس الرابط. لا تغيّرها إلا إذا نقلت البرنامج لرابط آخر.</p>
+      </div>
+    </section>
+
+    <!-- PRINT -->
+    <section class="tab" data-tab="print">
+      <h2>الطباعة</h2>
+      <p class="lead">الطباعة تتم عبر نظام الطباعة في أندرويد إلى أي طابعة على نفس الشبكة.</p>
+      <div class="card">
+        <label class="chk"><input type="checkbox" data-k="print.enabled">إظهار زر الطباعة للضيوف</label>
+        <div class="grid">
+          <label class="f">مقاس الورق<select data-k="print.paper">
+            <option value="4x6">4×6 بوصة (10×15 سم) — الأشهر</option>
+            <option value="5x7">5×7 بوصة (13×18 سم)</option>
+            <option value="A4">A4</option>
+          </select></label>
+          <label class="f">نسخ الشريط على الورقة<select data-k="print.stripCopies" data-num>
+            <option value="2">نسختان (تُقصّ إلى شريطين)</option><option value="1">نسخة واحدة</option>
+          </select></label>
+        </div>
+        <div class="btns"><button class="btn sm" id="print-test">طباعة صفحة تجريبية</button></div>
+        <div class="note" style="margin-top:14px">
+          <b>إعداد الطابعة مرة واحدة على الجهاز:</b><br>
+          • طابعة Wi‑Fi: ثبّت <b>Mopria Print Service</b> أو إضافة الشركة (Canon Print Service / HP Print Service) من متجر Play.<br>
+          • Canon SELPHY: وصّلها بنفس شبكة Wi‑Fi واخترها من نافذة الطباعة.<br>
+          • في نافذة الطباعة اختر المقاس 4×6 و"بدون هوامش" مرة واحدة، وسيتذكرها أندرويد.<br>
+          • أندرويد يُظهر نافذة تأكيد قبل كل طباعة، فيضغط الضيف زر الطباعة مرة ثانية.
+        </div>
+      </div>
+    </section>
+
+    <!-- CAMERA -->
+    <section class="tab" data-tab="cam">
+      <h2>الكاميرا والتصوير</h2>
+      <p class="lead">إعدادات الكاميرا وتجربة الضيف.</p>
+      <div class="card">
+        <h3>الكاميرا</h3>
+        <div class="grid">
+          <label class="f">الكاميرا<select data-k="camera.deviceId" id="cam-devices"><option value="">الأمامية (افتراضي)</option></select></label>
+          <label class="f">جودة الالتقاط<select data-k="camera.res">
+            <option value="1080">عالية (1080p)</option><option value="1440">أعلى (1440p) إن دعمها الجهاز</option><option value="720">متوسطة (للأجهزة الضعيفة)</option>
+          </select></label>
+          <label class="f">اتجاه الصورة<select data-k="output.orientation">
+            <option value="portrait">عمودي 4×6</option><option value="landscape">أفقي 6×4</option>
+          </select></label>
+        </div>
+        <label class="chk"><input type="checkbox" data-k="camera.mirror">عكس الصورة كالمرآة (مناسب للكاميرا الأمامية)</label>
+        <div class="btns"><button class="btn sm" id="cam-refresh">تحديث قائمة الكاميرات</button></div>
+      </div>
+      <div class="card">
+        <h3>أوضاع التصوير</h3>
+        <label class="chk"><input type="checkbox" data-k="modes.single">صورة واحدة</label>
+        <label class="chk"><input type="checkbox" data-k="modes.strip">شريط 4 لقطات (Photo Strip)</label>
+        <div class="grid" style="margin-top:8px">
+          <label class="f">العد التنازلي (ثوانٍ)<input type="number" min="1" max="10" data-k="camera.countdown" data-num></label>
+          <label class="f">الفاصل بين لقطات الشريط (ثوانٍ)<input type="number" min="1" max="10" data-k="camera.stripGap" data-num></label>
+        </div>
+      </div>
+      <div class="card">
+        <h3>تجربة الضيف</h3>
+        <label class="chk"><input type="checkbox" data-k="behavior.allowDelete">زر "حذف الصورة" للضيف</label>
+        <label class="chk"><input type="checkbox" data-k="behavior.deleteRefund">الصورة التي يحذفها الضيف لا تُحسب من الباقة</label>
+        <label class="chk"><input type="checkbox" data-k="behavior.sound">أصوات العد والتصوير</label>
+        <label class="chk"><input type="checkbox" data-k="behavior.showLeft">إظهار عدد الصور المتبقية للضيوف</label>
+        <div class="grid">
+          <label class="f">العودة للبداية تلقائياً بعد (ثوانٍ)<input type="number" min="15" max="300" data-k="behavior.reviewTimeout" data-num></label>
+        </div>
+      </div>
+    </section>
+
+    <!-- GALLERY -->
+    <section class="tab" data-tab="gallery">
+      <h2>معرض الصور</h2>
+      <p class="lead" id="g-lead"></p>
+      <div class="btns" style="margin-bottom:16px">
+        <button class="btn gold" id="g-zip">تصدير كل الصور ZIP</button>
+        <button class="btn red" id="g-clear">حذف كل الصور من الجهاز</button>
+      </div>
+      <div class="gal" id="gal"></div>
+    </section>
+
+    <!-- SECURITY -->
+    <section class="tab" data-tab="sec">
+      <h2>القفل والأمان</h2>
+      <p class="lead">امنع الضيوف من الخروج من البرنامج أو العبث بالإعدادات.</p>
+      <div class="card">
+        <h3>رمز الدخول</h3>
+        <div class="grid">
+          <label class="f">رمز جديد (4 أرقام)<input type="password" inputmode="numeric" maxlength="4" id="pin-new"></label>
+        </div>
+        <button class="btn gold" id="pin-save">حفظ الرمز</button>
+        <p class="hint" style="margin:12px 0 0">للدخول للوحة التحكم أثناء الحدث: اضغط <b>5 مرات بسرعة</b> على الزاوية العلوية اليسرى من شاشة البداية، أو اضغط عليها مطولاً.</p>
+      </div>
+      <div class="card">
+        <h3>وضع القفل (Kiosk)</h3>
+        <label class="chk"><input type="checkbox" data-k="kiosk.fullscreen">ملء الشاشة تلقائياً عند بدء التصوير</label>
+        <label class="chk"><input type="checkbox" data-k="kiosk.wake">منع انطفاء الشاشة</label>
+        <div class="note" style="margin-top:10px">
+          <b>لقفل الجهاز بالكامل على البرنامج (تثبيت الشاشة):</b><br>
+          1. الإعدادات ← الأمان ← خيارات متقدمة ← <b>تثبيت التطبيقات (App pinning)</b> وفعّله مع طلب الرمز عند الإلغاء.<br>
+          2. افتح البوث، ثم افتح شاشة التطبيقات الحديثة واضغط أيقونة التطبيق ← <b>تثبيت</b>.<br>
+          3. لن يستطيع الضيف الخروج إلا بضغط زري الرجوع والتطبيقات الحديثة معاً وإدخال رمز الجوال.<br>
+          <b>ريموت بلوتوث:</b> الأزرار التي ترسل Enter أو مسافة أو الأسهم تبدأ التصوير مباشرة.
+        </div>
+      </div>
+      <div class="card">
+        <h3>النسخ الاحتياطي للإعدادات</h3>
+        <p class="hint">انقل الباقات والثيمات والإعدادات لجهاز آخر (الإطارات المرفوعة والصور لا تُنقل).</p>
+        <div class="btns">
+          <button class="btn sm" id="bk-export">تصدير الإعدادات</button>
+          <label class="btn sm">استيراد الإعدادات<input type="file" accept=".json" id="bk-import" hidden></label>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div id="viewer">
+  <img id="v-img" alt="">
+  <div class="btns">
+    <button class="btn gold" id="v-dl">تحميل</button>
+    <button class="btn" id="v-print">طباعة</button>
+    <button class="btn red" id="v-del">حذف من الجهاز</button>
+    <button class="btn" id="v-close">إغلاق</button>
+  </div>
+</div>
+
+<div id="print-area"></div>
+<div id="toast"></div>
+
+<script>window.qrcode=(function(){var exports,define;
+//---------------------------------------------------------------------
+//
+// QR Code Generator for JavaScript
+//
+// Copyright (c) 2009 Kazuhiko Arase
+//
+// URL: http://www.d-project.com/
+//
+// Licensed under the MIT license:
+//  http://www.opensource.org/licenses/mit-license.php
+//
+// The word 'QR Code' is registered trademark of
+// DENSO WAVE INCORPORATED
+//  http://www.denso-wave.com/qrcode/faqpatent-e.html
+//
+//---------------------------------------------------------------------
+
+var qrcode = function() {
+
+  //---------------------------------------------------------------------
+  // qrcode
+  //---------------------------------------------------------------------
+
+  /**
+   * qrcode
+   * @param typeNumber 1 to 40
+   * @param errorCorrectionLevel 'L','M','Q','H'
+   */
+  var qrcode = function(typeNumber, errorCorrectionLevel) {
+
+    var PAD0 = 0xEC;
+    var PAD1 = 0x11;
+
+    var _typeNumber = typeNumber;
+    var _errorCorrectionLevel = QRErrorCorrectionLevel[errorCorrectionLevel];
+    var _modules = null;
+    var _moduleCount = 0;
+    var _dataCache = null;
+    var _dataList = [];
+
+    var _this = {};
+
+    var makeImpl = function(test, maskPattern) {
+
+      _moduleCount = _typeNumber * 4 + 17;
+      _modules = function(moduleCount) {
+        var modules = new Array(moduleCount);
+        for (var row = 0; row < moduleCount; row += 1) {
+          modules[row] = new Array(moduleCount);
+          for (var col = 0; col < moduleCount; col += 1) {
+            modules[row][col] = null;
+          }
+        }
+        return modules;
+      }(_moduleCount);
+
+      setupPositionProbePattern(0, 0);
+      setupPositionProbePattern(_moduleCount - 7, 0);
+      setupPositionProbePattern(0, _moduleCount - 7);
+      setupPositionAdjustPattern();
+      setupTimingPattern();
+      setupTypeInfo(test, maskPattern);
+
+      if (_typeNumber >= 7) {
+        setupTypeNumber(test);
+      }
+
+      if (_dataCache == null) {
+        _dataCache = createData(_typeNumber, _errorCorrectionLevel, _dataList);
+      }
+
+      mapData(_dataCache, maskPattern);
+    };
+
+    var setupPositionProbePattern = function(row, col) {
+
+      for (var r = -1; r <= 7; r += 1) {
+
+        if (row + r <= -1 || _moduleCount <= row + r) continue;
+
+        for (var c = -1; c <= 7; c += 1) {
+
+          if (col + c <= -1 || _moduleCount <= col + c) continue;
+
+          if ( (0 <= r && r <= 6 && (c == 0 || c == 6) )
+              || (0 <= c && c <= 6 && (r == 0 || r == 6) )
+              || (2 <= r && r <= 4 && 2 <= c && c <= 4) ) {
+            _modules[row + r][col + c] = true;
+          } else {
+            _modules[row + r][col + c] = false;
+          }
+        }
+      }
+    };
+
+    var getBestMaskPattern = function() {
+
+      var minLostPoint = 0;
+      var pattern = 0;
+
+      for (var i = 0; i < 8; i += 1) {
+
+        makeImpl(true, i);
+
+        var lostPoint = QRUtil.getLostPoint(_this);
+
+        if (i == 0 || minLostPoint > lostPoint) {
+          minLostPoint = lostPoint;
+          pattern = i;
+        }
+      }
+
+      return pattern;
+    };
+
+    var setupTimingPattern = function() {
+
+      for (var r = 8; r < _moduleCount - 8; r += 1) {
+        if (_modules[r][6] != null) {
+          continue;
+        }
+        _modules[r][6] = (r % 2 == 0);
+      }
+
+      for (var c = 8; c < _moduleCount - 8; c += 1) {
+        if (_modules[6][c] != null) {
+          continue;
+        }
+        _modules[6][c] = (c % 2 == 0);
+      }
+    };
+
+    var setupPositionAdjustPattern = function() {
+
+      var pos = QRUtil.getPatternPosition(_typeNumber);
+
+      for (var i = 0; i < pos.length; i += 1) {
+
+        for (var j = 0; j < pos.length; j += 1) {
+
+          var row = pos[i];
+          var col = pos[j];
+
+          if (_modules[row][col] != null) {
+            continue;
+          }
+
+          for (var r = -2; r <= 2; r += 1) {
+
+            for (var c = -2; c <= 2; c += 1) {
+
+              if (r == -2 || r == 2 || c == -2 || c == 2
+                  || (r == 0 && c == 0) ) {
+                _modules[row + r][col + c] = true;
+              } else {
+                _modules[row + r][col + c] = false;
+              }
+            }
+          }
+        }
+      }
+    };
+
+    var setupTypeNumber = function(test) {
+
+      var bits = QRUtil.getBCHTypeNumber(_typeNumber);
+
+      for (var i = 0; i < 18; i += 1) {
+        var mod = (!test && ( (bits >> i) & 1) == 1);
+        _modules[Math.floor(i / 3)][i % 3 + _moduleCount - 8 - 3] = mod;
+      }
+
+      for (var i = 0; i < 18; i += 1) {
+        var mod = (!test && ( (bits >> i) & 1) == 1);
+        _modules[i % 3 + _moduleCount - 8 - 3][Math.floor(i / 3)] = mod;
+      }
+    };
+
+    var setupTypeInfo = function(test, maskPattern) {
+
+      var data = (_errorCorrectionLevel << 3) | maskPattern;
+      var bits = QRUtil.getBCHTypeInfo(data);
+
+      // vertical
+      for (var i = 0; i < 15; i += 1) {
+
+        var mod = (!test && ( (bits >> i) & 1) == 1);
+
+        if (i < 6) {
+          _modules[i][8] = mod;
+        } else if (i < 8) {
+          _modules[i + 1][8] = mod;
+        } else {
+          _modules[_moduleCount - 15 + i][8] = mod;
+        }
+      }
+
+      // horizontal
+      for (var i = 0; i < 15; i += 1) {
+
+        var mod = (!test && ( (bits >> i) & 1) == 1);
+
+        if (i < 8) {
+          _modules[8][_moduleCount - i - 1] = mod;
+        } else if (i < 9) {
+          _modules[8][15 - i - 1 + 1] = mod;
+        } else {
+          _modules[8][15 - i - 1] = mod;
+        }
+      }
+
+      // fixed module
+      _modules[_moduleCount - 8][8] = (!test);
+    };
+
+    var mapData = function(data, maskPattern) {
+
+      var inc = -1;
+      var row = _moduleCount - 1;
+      var bitIndex = 7;
+      var byteIndex = 0;
+      var maskFunc = QRUtil.getMaskFunction(maskPattern);
+
+      for (var col = _moduleCount - 1; col > 0; col -= 2) {
+
+        if (col == 6) col -= 1;
+
+        while (true) {
+
+          for (var c = 0; c < 2; c += 1) {
+
+            if (_modules[row][col - c] == null) {
+
+              var dark = false;
+
+              if (byteIndex < data.length) {
+                dark = ( ( (data[byteIndex] >>> bitIndex) & 1) == 1);
+              }
+
+              var mask = maskFunc(row, col - c);
+
+              if (mask) {
+                dark = !dark;
+              }
+
+              _modules[row][col - c] = dark;
+              bitIndex -= 1;
+
+              if (bitIndex == -1) {
+                byteIndex += 1;
+                bitIndex = 7;
+              }
+            }
+          }
+
+          row += inc;
+
+          if (row < 0 || _moduleCount <= row) {
+            row -= inc;
+            inc = -inc;
+            break;
+          }
+        }
+      }
+    };
+
+    var createBytes = function(buffer, rsBlocks) {
+
+      var offset = 0;
+
+      var maxDcCount = 0;
+      var maxEcCount = 0;
+
+      var dcdata = new Array(rsBlocks.length);
+      var ecdata = new Array(rsBlocks.length);
+
+      for (var r = 0; r < rsBlocks.length; r += 1) {
+
+        var dcCount = rsBlocks[r].dataCount;
+        var ecCount = rsBlocks[r].totalCount - dcCount;
+
+        maxDcCount = Math.max(maxDcCount, dcCount);
+        maxEcCount = Math.max(maxEcCount, ecCount);
+
+        dcdata[r] = new Array(dcCount);
+
+        for (var i = 0; i < dcdata[r].length; i += 1) {
+          dcdata[r][i] = 0xff & buffer.getBuffer()[i + offset];
+        }
+        offset += dcCount;
+
+        var rsPoly = QRUtil.getErrorCorrectPolynomial(ecCount);
+        var rawPoly = qrPolynomial(dcdata[r], rsPoly.getLength() - 1);
+
+        var modPoly = rawPoly.mod(rsPoly);
+        ecdata[r] = new Array(rsPoly.getLength() - 1);
+        for (var i = 0; i < ecdata[r].length; i += 1) {
+          var modIndex = i + modPoly.getLength() - ecdata[r].length;
+          ecdata[r][i] = (modIndex >= 0)? modPoly.getAt(modIndex) : 0;
+        }
+      }
+
+      var totalCodeCount = 0;
+      for (var i = 0; i < rsBlocks.length; i += 1) {
+        totalCodeCount += rsBlocks[i].totalCount;
+      }
+
+      var data = new Array(totalCodeCount);
+      var index = 0;
+
+      for (var i = 0; i < maxDcCount; i += 1) {
+        for (var r = 0; r < rsBlocks.length; r += 1) {
+          if (i < dcdata[r].length) {
+            data[index] = dcdata[r][i];
+            index += 1;
+          }
+        }
+      }
+
+      for (var i = 0; i < maxEcCount; i += 1) {
+        for (var r = 0; r < rsBlocks.length; r += 1) {
+          if (i < ecdata[r].length) {
+            data[index] = ecdata[r][i];
+            index += 1;
+          }
+        }
+      }
+
+      return data;
+    };
+
+    var createData = function(typeNumber, errorCorrectionLevel, dataList) {
+
+      var rsBlocks = QRRSBlock.getRSBlocks(typeNumber, errorCorrectionLevel);
+
+      var buffer = qrBitBuffer();
+
+      for (var i = 0; i < dataList.length; i += 1) {
+        var data = dataList[i];
+        buffer.put(data.getMode(), 4);
+        buffer.put(data.getLength(), QRUtil.getLengthInBits(data.getMode(), typeNumber) );
+        data.write(buffer);
+      }
+
+      // calc num max data.
+      var totalDataCount = 0;
+      for (var i = 0; i < rsBlocks.length; i += 1) {
+        totalDataCount += rsBlocks[i].dataCount;
+      }
+
+      if (buffer.getLengthInBits() > totalDataCount * 8) {
+        throw 'code length overflow. ('
+          + buffer.getLengthInBits()
+          + '>'
+          + totalDataCount * 8
+          + ')';
+      }
+
+      // end code
+      if (buffer.getLengthInBits() + 4 <= totalDataCount * 8) {
+        buffer.put(0, 4);
+      }
+
+      // padding
+      while (buffer.getLengthInBits() % 8 != 0) {
+        buffer.putBit(false);
+      }
+
+      // padding
+      while (true) {
+
+        if (buffer.getLengthInBits() >= totalDataCount * 8) {
+          break;
+        }
+        buffer.put(PAD0, 8);
+
+        if (buffer.getLengthInBits() >= totalDataCount * 8) {
+          break;
+        }
+        buffer.put(PAD1, 8);
+      }
+
+      return createBytes(buffer, rsBlocks);
+    };
+
+    _this.addData = function(data, mode) {
+
+      mode = mode || 'Byte';
+
+      var newData = null;
+
+      switch(mode) {
+      case 'Numeric' :
+        newData = qrNumber(data);
+        break;
+      case 'Alphanumeric' :
+        newData = qrAlphaNum(data);
+        break;
+      case 'Byte' :
+        newData = qr8BitByte(data);
+        break;
+      case 'Kanji' :
+        newData = qrKanji(data);
+        break;
+      default :
+        throw 'mode:' + mode;
+      }
+
+      _dataList.push(newData);
+      _dataCache = null;
+    };
+
+    _this.isDark = function(row, col) {
+      if (row < 0 || _moduleCount <= row || col < 0 || _moduleCount <= col) {
+        throw row + ',' + col;
+      }
+      return _modules[row][col];
+    };
+
+    _this.getModuleCount = function() {
+      return _moduleCount;
+    };
+
+    _this.make = function() {
+      if (_typeNumber < 1) {
+        var typeNumber = 1;
+
+        for (; typeNumber < 40; typeNumber++) {
+          var rsBlocks = QRRSBlock.getRSBlocks(typeNumber, _errorCorrectionLevel);
+          var buffer = qrBitBuffer();
+
+          for (var i = 0; i < _dataList.length; i++) {
+            var data = _dataList[i];
+            buffer.put(data.getMode(), 4);
+            buffer.put(data.getLength(), QRUtil.getLengthInBits(data.getMode(), typeNumber) );
+            data.write(buffer);
+          }
+
+          var totalDataCount = 0;
+          for (var i = 0; i < rsBlocks.length; i++) {
+            totalDataCount += rsBlocks[i].dataCount;
+          }
+
+          if (buffer.getLengthInBits() <= totalDataCount * 8) {
+            break;
+          }
+        }
+
+        _typeNumber = typeNumber;
+      }
+
+      makeImpl(false, getBestMaskPattern() );
+    };
+
+    _this.createTableTag = function(cellSize, margin) {
+
+      cellSize = cellSize || 2;
+      margin = (typeof margin == 'undefined')? cellSize * 4 : margin;
+
+      var qrHtml = '';
+
+      qrHtml += '<table style="';
+      qrHtml += ' border-width: 0px; border-style: none;';
+      qrHtml += ' border-collapse: collapse;';
+      qrHtml += ' padding: 0px; margin: ' + margin + 'px;';
+      qrHtml += '">';
+      qrHtml += '<tbody>';
+
+      for (var r = 0; r < _this.getModuleCount(); r += 1) {
+
+        qrHtml += '<tr>';
+
+        for (var c = 0; c < _this.getModuleCount(); c += 1) {
+          qrHtml += '<td style="';
+          qrHtml += ' border-width: 0px; border-style: none;';
+          qrHtml += ' border-collapse: collapse;';
+          qrHtml += ' padding: 0px; margin: 0px;';
+          qrHtml += ' width: ' + cellSize + 'px;';
+          qrHtml += ' height: ' + cellSize + 'px;';
+          qrHtml += ' background-color: ';
+          qrHtml += _this.isDark(r, c)? '#000000' : '#ffffff';
+          qrHtml += ';';
+          qrHtml += '"/>';
+        }
+
+        qrHtml += '</tr>';
+      }
+
+      qrHtml += '</tbody>';
+      qrHtml += '</table>';
+
+      return qrHtml;
+    };
+
+    _this.createSvgTag = function(cellSize, margin, alt, title) {
+
+      var opts = {};
+      if (typeof arguments[0] == 'object') {
+        // Called by options.
+        opts = arguments[0];
+        // overwrite cellSize and margin.
+        cellSize = opts.cellSize;
+        margin = opts.margin;
+        alt = opts.alt;
+        title = opts.title;
+      }
+
+      cellSize = cellSize || 2;
+      margin = (typeof margin == 'undefined')? cellSize * 4 : margin;
+
+      // Compose alt property surrogate
+      alt = (typeof alt === 'string') ? {text: alt} : alt || {};
+      alt.text = alt.text || null;
+      alt.id = (alt.text) ? alt.id || 'qrcode-description' : null;
+
+      // Compose title property surrogate
+      title = (typeof title === 'string') ? {text: title} : title || {};
+      title.text = title.text || null;
+      title.id = (title.text) ? title.id || 'qrcode-title' : null;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+      var c, mc, r, mr, qrSvg='', rect;
+
+      rect = 'l' + cellSize + ',0 0,' + cellSize +
+        ' -' + cellSize + ',0 0,-' + cellSize + 'z ';
+
+      qrSvg += '<svg version="1.1" xmlns="http://www.w3.org/2000/svg"';
+      qrSvg += !opts.scalable ? ' width="' + size + 'px" height="' + size + 'px"' : '';
+      qrSvg += ' viewBox="0 0 ' + size + ' ' + size + '" ';
+      qrSvg += ' preserveAspectRatio="xMinYMin meet"';
+      qrSvg += (title.text || alt.text) ? ' role="img" aria-labelledby="' +
+          escapeXml([title.id, alt.id].join(' ').trim() ) + '"' : '';
+      qrSvg += '>';
+      qrSvg += (title.text) ? '<title id="' + escapeXml(title.id) + '">' +
+          escapeXml(title.text) + '</title>' : '';
+      qrSvg += (alt.text) ? '<description id="' + escapeXml(alt.id) + '">' +
+          escapeXml(alt.text) + '</description>' : '';
+      qrSvg += '<rect width="100%" height="100%" fill="white" cx="0" cy="0"/>';
+      qrSvg += '<path d="';
+
+      for (r = 0; r < _this.getModuleCount(); r += 1) {
+        mr = r * cellSize + margin;
+        for (c = 0; c < _this.getModuleCount(); c += 1) {
+          if (_this.isDark(r, c) ) {
+            mc = c*cellSize+margin;
+            qrSvg += 'M' + mc + ',' + mr + rect;
+          }
+        }
+      }
+
+      qrSvg += '" stroke="transparent" fill="black"/>';
+      qrSvg += '</svg>';
+
+      return qrSvg;
+    };
+
+    _this.createDataURL = function(cellSize, margin) {
+
+      cellSize = cellSize || 2;
+      margin = (typeof margin == 'undefined')? cellSize * 4 : margin;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+      var min = margin;
+      var max = size - margin;
+
+      return createDataURL(size, size, function(x, y) {
+        if (min <= x && x < max && min <= y && y < max) {
+          var c = Math.floor( (x - min) / cellSize);
+          var r = Math.floor( (y - min) / cellSize);
+          return _this.isDark(r, c)? 0 : 1;
+        } else {
+          return 1;
+        }
+      } );
+    };
+
+    _this.createImgTag = function(cellSize, margin, alt) {
+
+      cellSize = cellSize || 2;
+      margin = (typeof margin == 'undefined')? cellSize * 4 : margin;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+
+      var img = '';
+      img += '<img';
+      img += '\u0020src="';
+      img += _this.createDataURL(cellSize, margin);
+      img += '"';
+      img += '\u0020width="';
+      img += size;
+      img += '"';
+      img += '\u0020height="';
+      img += size;
+      img += '"';
+      if (alt) {
+        img += '\u0020alt="';
+        img += escapeXml(alt);
+        img += '"';
+      }
+      img += '/>';
+
+      return img;
+    };
+
+    var escapeXml = function(s) {
+      var escaped = '';
+      for (var i = 0; i < s.length; i += 1) {
+        var c = s.charAt(i);
+        switch(c) {
+        case '<': escaped += '&lt;'; break;
+        case '>': escaped += '&gt;'; break;
+        case '&': escaped += '&amp;'; break;
+        case '"': escaped += '&quot;'; break;
+        default : escaped += c; break;
+        }
+      }
+      return escaped;
+    };
+
+    var _createHalfASCII = function(margin) {
+      var cellSize = 1;
+      margin = (typeof margin == 'undefined')? cellSize * 2 : margin;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+      var min = margin;
+      var max = size - margin;
+
+      var y, x, r1, r2, p;
+
+      var blocks = {
+        '██': '█',
+        '█ ': '▀',
+        ' █': '▄',
+        '  ': ' '
+      };
+
+      var blocksLastLineNoMargin = {
+        '██': '▀',
+        '█ ': '▀',
+        ' █': ' ',
+        '  ': ' '
+      };
+
+      var ascii = '';
+      for (y = 0; y < size; y += 2) {
+        r1 = Math.floor((y - min) / cellSize);
+        r2 = Math.floor((y + 1 - min) / cellSize);
+        for (x = 0; x < size; x += 1) {
+          p = '█';
+
+          if (min <= x && x < max && min <= y && y < max && _this.isDark(r1, Math.floor((x - min) / cellSize))) {
+            p = ' ';
+          }
+
+          if (min <= x && x < max && min <= y+1 && y+1 < max && _this.isDark(r2, Math.floor((x - min) / cellSize))) {
+            p += ' ';
+          }
+          else {
+            p += '█';
+          }
+
+          // Output 2 characters per pixel, to create full square. 1 character per pixels gives only half width of square.
+          ascii += (margin < 1 && y+1 >= max) ? blocksLastLineNoMargin[p] : blocks[p];
+        }
+
+        ascii += '\n';
+      }
+
+      if (size % 2 && margin > 0) {
+        return ascii.substring(0, ascii.length - size - 1) + Array(size+1).join('▀');
+      }
+
+      return ascii.substring(0, ascii.length-1);
+    };
+
+    _this.createASCII = function(cellSize, margin) {
+      cellSize = cellSize || 1;
+
+      if (cellSize < 2) {
+        return _createHalfASCII(margin);
+      }
+
+      cellSize -= 1;
+      margin = (typeof margin == 'undefined')? cellSize * 2 : margin;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+      var min = margin;
+      var max = size - margin;
+
+      var y, x, r, p;
+
+      var white = Array(cellSize+1).join('██');
+      var black = Array(cellSize+1).join('  ');
+
+      var ascii = '';
+      var line = '';
+      for (y = 0; y < size; y += 1) {
+        r = Math.floor( (y - min) / cellSize);
+        line = '';
+        for (x = 0; x < size; x += 1) {
+          p = 1;
+
+          if (min <= x && x < max && min <= y && y < max && _this.isDark(r, Math.floor((x - min) / cellSize))) {
+            p = 0;
+          }
+
+          // Output 2 characters per pixel, to create full square. 1 character per pixels gives only half width of square.
+          line += p ? white : black;
+        }
+
+        for (r = 0; r < cellSize; r += 1) {
+          ascii += line + '\n';
+        }
+      }
+
+      return ascii.substring(0, ascii.length-1);
+    };
+
+    _this.renderTo2dContext = function(context, cellSize) {
+      cellSize = cellSize || 2;
+      var length = _this.getModuleCount();
+      for (var row = 0; row < length; row++) {
+        for (var col = 0; col < length; col++) {
+          context.fillStyle = _this.isDark(row, col) ? 'black' : 'white';
+          context.fillRect(col * cellSize, row * cellSize, cellSize, cellSize);
+        }
+      }
+    }
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qrcode.stringToBytes
+  //---------------------------------------------------------------------
+
+  qrcode.stringToBytesFuncs = {
+    'default' : function(s) {
+      var bytes = [];
+      for (var i = 0; i < s.length; i += 1) {
+        var c = s.charCodeAt(i);
+        bytes.push(c & 0xff);
+      }
+      return bytes;
+    }
+  };
+
+  qrcode.stringToBytes = qrcode.stringToBytesFuncs['default'];
+
+  //---------------------------------------------------------------------
+  // qrcode.createStringToBytes
+  //---------------------------------------------------------------------
+
+  /**
+   * @param unicodeData base64 string of byte array.
+   * [16bit Unicode],[16bit Bytes], ...
+   * @param numChars
+   */
+  qrcode.createStringToBytes = function(unicodeData, numChars) {
+
+    // create conversion map.
+
+    var unicodeMap = function() {
+
+      var bin = base64DecodeInputStream(unicodeData);
+      var read = function() {
+        var b = bin.read();
+        if (b == -1) throw 'eof';
+        return b;
+      };
+
+      var count = 0;
+      var unicodeMap = {};
+      while (true) {
+        var b0 = bin.read();
+        if (b0 == -1) break;
+        var b1 = read();
+        var b2 = read();
+        var b3 = read();
+        var k = String.fromCharCode( (b0 << 8) | b1);
+        var v = (b2 << 8) | b3;
+        unicodeMap[k] = v;
+        count += 1;
+      }
+      if (count != numChars) {
+        throw count + ' != ' + numChars;
+      }
+
+      return unicodeMap;
+    }();
+
+    var unknownChar = '?'.charCodeAt(0);
+
+    return function(s) {
+      var bytes = [];
+      for (var i = 0; i < s.length; i += 1) {
+        var c = s.charCodeAt(i);
+        if (c < 128) {
+          bytes.push(c);
+        } else {
+          var b = unicodeMap[s.charAt(i)];
+          if (typeof b == 'number') {
+            if ( (b & 0xff) == b) {
+              // 1byte
+              bytes.push(b);
+            } else {
+              // 2bytes
+              bytes.push(b >>> 8);
+              bytes.push(b & 0xff);
+            }
+          } else {
+            bytes.push(unknownChar);
+          }
+        }
+      }
+      return bytes;
+    };
+  };
+
+  //---------------------------------------------------------------------
+  // QRMode
+  //---------------------------------------------------------------------
+
+  var QRMode = {
+    MODE_NUMBER :    1 << 0,
+    MODE_ALPHA_NUM : 1 << 1,
+    MODE_8BIT_BYTE : 1 << 2,
+    MODE_KANJI :     1 << 3
+  };
+
+  //---------------------------------------------------------------------
+  // QRErrorCorrectionLevel
+  //---------------------------------------------------------------------
+
+  var QRErrorCorrectionLevel = {
+    L : 1,
+    M : 0,
+    Q : 3,
+    H : 2
+  };
+
+  //---------------------------------------------------------------------
+  // QRMaskPattern
+  //---------------------------------------------------------------------
+
+  var QRMaskPattern = {
+    PATTERN000 : 0,
+    PATTERN001 : 1,
+    PATTERN010 : 2,
+    PATTERN011 : 3,
+    PATTERN100 : 4,
+    PATTERN101 : 5,
+    PATTERN110 : 6,
+    PATTERN111 : 7
+  };
+
+  //---------------------------------------------------------------------
+  // QRUtil
+  //---------------------------------------------------------------------
+
+  var QRUtil = function() {
+
+    var PATTERN_POSITION_TABLE = [
+      [],
+      [6, 18],
+      [6, 22],
+      [6, 26],
+      [6, 30],
+      [6, 34],
+      [6, 22, 38],
+      [6, 24, 42],
+      [6, 26, 46],
+      [6, 28, 50],
+      [6, 30, 54],
+      [6, 32, 58],
+      [6, 34, 62],
+      [6, 26, 46, 66],
+      [6, 26, 48, 70],
+      [6, 26, 50, 74],
+      [6, 30, 54, 78],
+      [6, 30, 56, 82],
+      [6, 30, 58, 86],
+      [6, 34, 62, 90],
+      [6, 28, 50, 72, 94],
+      [6, 26, 50, 74, 98],
+      [6, 30, 54, 78, 102],
+      [6, 28, 54, 80, 106],
+      [6, 32, 58, 84, 110],
+      [6, 30, 58, 86, 114],
+      [6, 34, 62, 90, 118],
+      [6, 26, 50, 74, 98, 122],
+      [6, 30, 54, 78, 102, 126],
+      [6, 26, 52, 78, 104, 130],
+      [6, 30, 56, 82, 108, 134],
+      [6, 34, 60, 86, 112, 138],
+      [6, 30, 58, 86, 114, 142],
+      [6, 34, 62, 90, 118, 146],
+      [6, 30, 54, 78, 102, 126, 150],
+      [6, 24, 50, 76, 102, 128, 154],
+      [6, 28, 54, 80, 106, 132, 158],
+      [6, 32, 58, 84, 110, 136, 162],
+      [6, 26, 54, 82, 110, 138, 166],
+      [6, 30, 58, 86, 114, 142, 170]
+    ];
+    var G15 = (1 << 10) | (1 << 8) | (1 << 5) | (1 << 4) | (1 << 2) | (1 << 1) | (1 << 0);
+    var G18 = (1 << 12) | (1 << 11) | (1 << 10) | (1 << 9) | (1 << 8) | (1 << 5) | (1 << 2) | (1 << 0);
+    var G15_MASK = (1 << 14) | (1 << 12) | (1 << 10) | (1 << 4) | (1 << 1);
+
+    var _this = {};
+
+    var getBCHDigit = function(data) {
+      var digit = 0;
+      while (data != 0) {
+        digit += 1;
+        data >>>= 1;
+      }
+      return digit;
+    };
+
+    _this.getBCHTypeInfo = function(data) {
+      var d = data << 10;
+      while (getBCHDigit(d) - getBCHDigit(G15) >= 0) {
+        d ^= (G15 << (getBCHDigit(d) - getBCHDigit(G15) ) );
+      }
+      return ( (data << 10) | d) ^ G15_MASK;
+    };
+
+    _this.getBCHTypeNumber = function(data) {
+      var d = data << 12;
+      while (getBCHDigit(d) - getBCHDigit(G18) >= 0) {
+        d ^= (G18 << (getBCHDigit(d) - getBCHDigit(G18) ) );
+      }
+      return (data << 12) | d;
+    };
+
+    _this.getPatternPosition = function(typeNumber) {
+      return PATTERN_POSITION_TABLE[typeNumber - 1];
+    };
+
+    _this.getMaskFunction = function(maskPattern) {
+
+      switch (maskPattern) {
+
+      case QRMaskPattern.PATTERN000 :
+        return function(i, j) { return (i + j) % 2 == 0; };
+      case QRMaskPattern.PATTERN001 :
+        return function(i, j) { return i % 2 == 0; };
+      case QRMaskPattern.PATTERN010 :
+        return function(i, j) { return j % 3 == 0; };
+      case QRMaskPattern.PATTERN011 :
+        return function(i, j) { return (i + j) % 3 == 0; };
+      case QRMaskPattern.PATTERN100 :
+        return function(i, j) { return (Math.floor(i / 2) + Math.floor(j / 3) ) % 2 == 0; };
+      case QRMaskPattern.PATTERN101 :
+        return function(i, j) { return (i * j) % 2 + (i * j) % 3 == 0; };
+      case QRMaskPattern.PATTERN110 :
+        return function(i, j) { return ( (i * j) % 2 + (i * j) % 3) % 2 == 0; };
+      case QRMaskPattern.PATTERN111 :
+        return function(i, j) { return ( (i * j) % 3 + (i + j) % 2) % 2 == 0; };
+
+      default :
+        throw 'bad maskPattern:' + maskPattern;
+      }
+    };
+
+    _this.getErrorCorrectPolynomial = function(errorCorrectLength) {
+      var a = qrPolynomial([1], 0);
+      for (var i = 0; i < errorCorrectLength; i += 1) {
+        a = a.multiply(qrPolynomial([1, QRMath.gexp(i)], 0) );
+      }
+      return a;
+    };
+
+    _this.getLengthInBits = function(mode, type) {
+
+      if (1 <= type && type < 10) {
+
+        // 1 - 9
+
+        switch(mode) {
+        case QRMode.MODE_NUMBER    : return 10;
+        case QRMode.MODE_ALPHA_NUM : return 9;
+        case QRMode.MODE_8BIT_BYTE : return 8;
+        case QRMode.MODE_KANJI     : return 8;
+        default :
+          throw 'mode:' + mode;
+        }
+
+      } else if (type < 27) {
+
+        // 10 - 26
+
+        switch(mode) {
+        case QRMode.MODE_NUMBER    : return 12;
+        case QRMode.MODE_ALPHA_NUM : return 11;
+        case QRMode.MODE_8BIT_BYTE : return 16;
+        case QRMode.MODE_KANJI     : return 10;
+        default :
+          throw 'mode:' + mode;
+        }
+
+      } else if (type < 41) {
+
+        // 27 - 40
+
+        switch(mode) {
+        case QRMode.MODE_NUMBER    : return 14;
+        case QRMode.MODE_ALPHA_NUM : return 13;
+        case QRMode.MODE_8BIT_BYTE : return 16;
+        case QRMode.MODE_KANJI     : return 12;
+        default :
+          throw 'mode:' + mode;
+        }
+
+      } else {
+        throw 'type:' + type;
+      }
+    };
+
+    _this.getLostPoint = function(qrcode) {
+
+      var moduleCount = qrcode.getModuleCount();
+
+      var lostPoint = 0;
+
+      // LEVEL1
+
+      for (var row = 0; row < moduleCount; row += 1) {
+        for (var col = 0; col < moduleCount; col += 1) {
+
+          var sameCount = 0;
+          var dark = qrcode.isDark(row, col);
+
+          for (var r = -1; r <= 1; r += 1) {
+
+            if (row + r < 0 || moduleCount <= row + r) {
+              continue;
+            }
+
+            for (var c = -1; c <= 1; c += 1) {
+
+              if (col + c < 0 || moduleCount <= col + c) {
+                continue;
+              }
+
+              if (r == 0 && c == 0) {
+                continue;
+              }
+
+              if (dark == qrcode.isDark(row + r, col + c) ) {
+                sameCount += 1;
+              }
+            }
+          }
+
+          if (sameCount > 5) {
+            lostPoint += (3 + sameCount - 5);
+          }
+        }
+      };
+
+      // LEVEL2
+
+      for (var row = 0; row < moduleCount - 1; row += 1) {
+        for (var col = 0; col < moduleCount - 1; col += 1) {
+          var count = 0;
+          if (qrcode.isDark(row, col) ) count += 1;
+          if (qrcode.isDark(row + 1, col) ) count += 1;
+          if (qrcode.isDark(row, col + 1) ) count += 1;
+          if (qrcode.isDark(row + 1, col + 1) ) count += 1;
+          if (count == 0 || count == 4) {
+            lostPoint += 3;
+          }
+        }
+      }
+
+      // LEVEL3
+
+      for (var row = 0; row < moduleCount; row += 1) {
+        for (var col = 0; col < moduleCount - 6; col += 1) {
+          if (qrcode.isDark(row, col)
+              && !qrcode.isDark(row, col + 1)
+              &&  qrcode.isDark(row, col + 2)
+              &&  qrcode.isDark(row, col + 3)
+              &&  qrcode.isDark(row, col + 4)
+              && !qrcode.isDark(row, col + 5)
+              &&  qrcode.isDark(row, col + 6) ) {
+            lostPoint += 40;
+          }
+        }
+      }
+
+      for (var col = 0; col < moduleCount; col += 1) {
+        for (var row = 0; row < moduleCount - 6; row += 1) {
+          if (qrcode.isDark(row, col)
+              && !qrcode.isDark(row + 1, col)
+              &&  qrcode.isDark(row + 2, col)
+              &&  qrcode.isDark(row + 3, col)
+              &&  qrcode.isDark(row + 4, col)
+              && !qrcode.isDark(row + 5, col)
+              &&  qrcode.isDark(row + 6, col) ) {
+            lostPoint += 40;
+          }
+        }
+      }
+
+      // LEVEL4
+
+      var darkCount = 0;
+
+      for (var col = 0; col < moduleCount; col += 1) {
+        for (var row = 0; row < moduleCount; row += 1) {
+          if (qrcode.isDark(row, col) ) {
+            darkCount += 1;
+          }
+        }
+      }
+
+      var ratio = Math.abs(100 * darkCount / moduleCount / moduleCount - 50) / 5;
+      lostPoint += ratio * 10;
+
+      return lostPoint;
+    };
+
+    return _this;
+  }();
+
+  //---------------------------------------------------------------------
+  // QRMath
+  //---------------------------------------------------------------------
+
+  var QRMath = function() {
+
+    var EXP_TABLE = new Array(256);
+    var LOG_TABLE = new Array(256);
+
+    // initialize tables
+    for (var i = 0; i < 8; i += 1) {
+      EXP_TABLE[i] = 1 << i;
+    }
+    for (var i = 8; i < 256; i += 1) {
+      EXP_TABLE[i] = EXP_TABLE[i - 4]
+        ^ EXP_TABLE[i - 5]
+        ^ EXP_TABLE[i - 6]
+        ^ EXP_TABLE[i - 8];
+    }
+    for (var i = 0; i < 255; i += 1) {
+      LOG_TABLE[EXP_TABLE[i] ] = i;
+    }
+
+    var _this = {};
+
+    _this.glog = function(n) {
+
+      if (n < 1) {
+        throw 'glog(' + n + ')';
+      }
+
+      return LOG_TABLE[n];
+    };
+
+    _this.gexp = function(n) {
+
+      while (n < 0) {
+        n += 255;
+      }
+
+      while (n >= 256) {
+        n -= 255;
+      }
+
+      return EXP_TABLE[n];
+    };
+
+    return _this;
+  }();
+
+  //---------------------------------------------------------------------
+  // qrPolynomial
+  //---------------------------------------------------------------------
+
+  function qrPolynomial(num, shift) {
+
+    if (typeof num.length == 'undefined') {
+      throw num.length + '/' + shift;
+    }
+
+    var _num = function() {
+      var offset = 0;
+      while (offset < num.length && num[offset] == 0) {
+        offset += 1;
+      }
+      var _num = new Array(num.length - offset + shift);
+      for (var i = 0; i < num.length - offset; i += 1) {
+        _num[i] = num[i + offset];
+      }
+      return _num;
+    }();
+
+    var _this = {};
+
+    _this.getAt = function(index) {
+      return _num[index];
+    };
+
+    _this.getLength = function() {
+      return _num.length;
+    };
+
+    _this.multiply = function(e) {
+
+      var num = new Array(_this.getLength() + e.getLength() - 1);
+
+      for (var i = 0; i < _this.getLength(); i += 1) {
+        for (var j = 0; j < e.getLength(); j += 1) {
+          num[i + j] ^= QRMath.gexp(QRMath.glog(_this.getAt(i) ) + QRMath.glog(e.getAt(j) ) );
+        }
+      }
+
+      return qrPolynomial(num, 0);
+    };
+
+    _this.mod = function(e) {
+
+      if (_this.getLength() - e.getLength() < 0) {
+        return _this;
+      }
+
+      var ratio = QRMath.glog(_this.getAt(0) ) - QRMath.glog(e.getAt(0) );
+
+      var num = new Array(_this.getLength() );
+      for (var i = 0; i < _this.getLength(); i += 1) {
+        num[i] = _this.getAt(i);
+      }
+
+      for (var i = 0; i < e.getLength(); i += 1) {
+        num[i] ^= QRMath.gexp(QRMath.glog(e.getAt(i) ) + ratio);
+      }
+
+      // recursive call
+      return qrPolynomial(num, 0).mod(e);
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // QRRSBlock
+  //---------------------------------------------------------------------
+
+  var QRRSBlock = function() {
+
+    var RS_BLOCK_TABLE = [
+
+      // L
+      // M
+      // Q
+      // H
+
+      // 1
+      [1, 26, 19],
+      [1, 26, 16],
+      [1, 26, 13],
+      [1, 26, 9],
+
+      // 2
+      [1, 44, 34],
+      [1, 44, 28],
+      [1, 44, 22],
+      [1, 44, 16],
+
+      // 3
+      [1, 70, 55],
+      [1, 70, 44],
+      [2, 35, 17],
+      [2, 35, 13],
+
+      // 4
+      [1, 100, 80],
+      [2, 50, 32],
+      [2, 50, 24],
+      [4, 25, 9],
+
+      // 5
+      [1, 134, 108],
+      [2, 67, 43],
+      [2, 33, 15, 2, 34, 16],
+      [2, 33, 11, 2, 34, 12],
+
+      // 6
+      [2, 86, 68],
+      [4, 43, 27],
+      [4, 43, 19],
+      [4, 43, 15],
+
+      // 7
+      [2, 98, 78],
+      [4, 49, 31],
+      [2, 32, 14, 4, 33, 15],
+      [4, 39, 13, 1, 40, 14],
+
+      // 8
+      [2, 121, 97],
+      [2, 60, 38, 2, 61, 39],
+      [4, 40, 18, 2, 41, 19],
+      [4, 40, 14, 2, 41, 15],
+
+      // 9
+      [2, 146, 116],
+      [3, 58, 36, 2, 59, 37],
+      [4, 36, 16, 4, 37, 17],
+      [4, 36, 12, 4, 37, 13],
+
+      // 10
+      [2, 86, 68, 2, 87, 69],
+      [4, 69, 43, 1, 70, 44],
+      [6, 43, 19, 2, 44, 20],
+      [6, 43, 15, 2, 44, 16],
+
+      // 11
+      [4, 101, 81],
+      [1, 80, 50, 4, 81, 51],
+      [4, 50, 22, 4, 51, 23],
+      [3, 36, 12, 8, 37, 13],
+
+      // 12
+      [2, 116, 92, 2, 117, 93],
+      [6, 58, 36, 2, 59, 37],
+      [4, 46, 20, 6, 47, 21],
+      [7, 42, 14, 4, 43, 15],
+
+      // 13
+      [4, 133, 107],
+      [8, 59, 37, 1, 60, 38],
+      [8, 44, 20, 4, 45, 21],
+      [12, 33, 11, 4, 34, 12],
+
+      // 14
+      [3, 145, 115, 1, 146, 116],
+      [4, 64, 40, 5, 65, 41],
+      [11, 36, 16, 5, 37, 17],
+      [11, 36, 12, 5, 37, 13],
+
+      // 15
+      [5, 109, 87, 1, 110, 88],
+      [5, 65, 41, 5, 66, 42],
+      [5, 54, 24, 7, 55, 25],
+      [11, 36, 12, 7, 37, 13],
+
+      // 16
+      [5, 122, 98, 1, 123, 99],
+      [7, 73, 45, 3, 74, 46],
+      [15, 43, 19, 2, 44, 20],
+      [3, 45, 15, 13, 46, 16],
+
+      // 17
+      [1, 135, 107, 5, 136, 108],
+      [10, 74, 46, 1, 75, 47],
+      [1, 50, 22, 15, 51, 23],
+      [2, 42, 14, 17, 43, 15],
+
+      // 18
+      [5, 150, 120, 1, 151, 121],
+      [9, 69, 43, 4, 70, 44],
+      [17, 50, 22, 1, 51, 23],
+      [2, 42, 14, 19, 43, 15],
+
+      // 19
+      [3, 141, 113, 4, 142, 114],
+      [3, 70, 44, 11, 71, 45],
+      [17, 47, 21, 4, 48, 22],
+      [9, 39, 13, 16, 40, 14],
+
+      // 20
+      [3, 135, 107, 5, 136, 108],
+      [3, 67, 41, 13, 68, 42],
+      [15, 54, 24, 5, 55, 25],
+      [15, 43, 15, 10, 44, 16],
+
+      // 21
+      [4, 144, 116, 4, 145, 117],
+      [17, 68, 42],
+      [17, 50, 22, 6, 51, 23],
+      [19, 46, 16, 6, 47, 17],
+
+      // 22
+      [2, 139, 111, 7, 140, 112],
+      [17, 74, 46],
+      [7, 54, 24, 16, 55, 25],
+      [34, 37, 13],
+
+      // 23
+      [4, 151, 121, 5, 152, 122],
+      [4, 75, 47, 14, 76, 48],
+      [11, 54, 24, 14, 55, 25],
+      [16, 45, 15, 14, 46, 16],
+
+      // 24
+      [6, 147, 117, 4, 148, 118],
+      [6, 73, 45, 14, 74, 46],
+      [11, 54, 24, 16, 55, 25],
+      [30, 46, 16, 2, 47, 17],
+
+      // 25
+      [8, 132, 106, 4, 133, 107],
+      [8, 75, 47, 13, 76, 48],
+      [7, 54, 24, 22, 55, 25],
+      [22, 45, 15, 13, 46, 16],
+
+      // 26
+      [10, 142, 114, 2, 143, 115],
+      [19, 74, 46, 4, 75, 47],
+      [28, 50, 22, 6, 51, 23],
+      [33, 46, 16, 4, 47, 17],
+
+      // 27
+      [8, 152, 122, 4, 153, 123],
+      [22, 73, 45, 3, 74, 46],
+      [8, 53, 23, 26, 54, 24],
+      [12, 45, 15, 28, 46, 16],
+
+      // 28
+      [3, 147, 117, 10, 148, 118],
+      [3, 73, 45, 23, 74, 46],
+      [4, 54, 24, 31, 55, 25],
+      [11, 45, 15, 31, 46, 16],
+
+      // 29
+      [7, 146, 116, 7, 147, 117],
+      [21, 73, 45, 7, 74, 46],
+      [1, 53, 23, 37, 54, 24],
+      [19, 45, 15, 26, 46, 16],
+
+      // 30
+      [5, 145, 115, 10, 146, 116],
+      [19, 75, 47, 10, 76, 48],
+      [15, 54, 24, 25, 55, 25],
+      [23, 45, 15, 25, 46, 16],
+
+      // 31
+      [13, 145, 115, 3, 146, 116],
+      [2, 74, 46, 29, 75, 47],
+      [42, 54, 24, 1, 55, 25],
+      [23, 45, 15, 28, 46, 16],
+
+      // 32
+      [17, 145, 115],
+      [10, 74, 46, 23, 75, 47],
+      [10, 54, 24, 35, 55, 25],
+      [19, 45, 15, 35, 46, 16],
+
+      // 33
+      [17, 145, 115, 1, 146, 116],
+      [14, 74, 46, 21, 75, 47],
+      [29, 54, 24, 19, 55, 25],
+      [11, 45, 15, 46, 46, 16],
+
+      // 34
+      [13, 145, 115, 6, 146, 116],
+      [14, 74, 46, 23, 75, 47],
+      [44, 54, 24, 7, 55, 25],
+      [59, 46, 16, 1, 47, 17],
+
+      // 35
+      [12, 151, 121, 7, 152, 122],
+      [12, 75, 47, 26, 76, 48],
+      [39, 54, 24, 14, 55, 25],
+      [22, 45, 15, 41, 46, 16],
+
+      // 36
+      [6, 151, 121, 14, 152, 122],
+      [6, 75, 47, 34, 76, 48],
+      [46, 54, 24, 10, 55, 25],
+      [2, 45, 15, 64, 46, 16],
+
+      // 37
+      [17, 152, 122, 4, 153, 123],
+      [29, 74, 46, 14, 75, 47],
+      [49, 54, 24, 10, 55, 25],
+      [24, 45, 15, 46, 46, 16],
+
+      // 38
+      [4, 152, 122, 18, 153, 123],
+      [13, 74, 46, 32, 75, 47],
+      [48, 54, 24, 14, 55, 25],
+      [42, 45, 15, 32, 46, 16],
+
+      // 39
+      [20, 147, 117, 4, 148, 118],
+      [40, 75, 47, 7, 76, 48],
+      [43, 54, 24, 22, 55, 25],
+      [10, 45, 15, 67, 46, 16],
+
+      // 40
+      [19, 148, 118, 6, 149, 119],
+      [18, 75, 47, 31, 76, 48],
+      [34, 54, 24, 34, 55, 25],
+      [20, 45, 15, 61, 46, 16]
+    ];
+
+    var qrRSBlock = function(totalCount, dataCount) {
+      var _this = {};
+      _this.totalCount = totalCount;
+      _this.dataCount = dataCount;
+      return _this;
+    };
+
+    var _this = {};
+
+    var getRsBlockTable = function(typeNumber, errorCorrectionLevel) {
+
+      switch(errorCorrectionLevel) {
+      case QRErrorCorrectionLevel.L :
+        return RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 0];
+      case QRErrorCorrectionLevel.M :
+        return RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 1];
+      case QRErrorCorrectionLevel.Q :
+        return RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 2];
+      case QRErrorCorrectionLevel.H :
+        return RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 3];
+      default :
+        return undefined;
+      }
+    };
+
+    _this.getRSBlocks = function(typeNumber, errorCorrectionLevel) {
+
+      var rsBlock = getRsBlockTable(typeNumber, errorCorrectionLevel);
+
+      if (typeof rsBlock == 'undefined') {
+        throw 'bad rs block @ typeNumber:' + typeNumber +
+            '/errorCorrectionLevel:' + errorCorrectionLevel;
+      }
+
+      var length = rsBlock.length / 3;
+
+      var list = [];
+
+      for (var i = 0; i < length; i += 1) {
+
+        var count = rsBlock[i * 3 + 0];
+        var totalCount = rsBlock[i * 3 + 1];
+        var dataCount = rsBlock[i * 3 + 2];
+
+        for (var j = 0; j < count; j += 1) {
+          list.push(qrRSBlock(totalCount, dataCount) );
+        }
+      }
+
+      return list;
+    };
+
+    return _this;
+  }();
+
+  //---------------------------------------------------------------------
+  // qrBitBuffer
+  //---------------------------------------------------------------------
+
+  var qrBitBuffer = function() {
+
+    var _buffer = [];
+    var _length = 0;
+
+    var _this = {};
+
+    _this.getBuffer = function() {
+      return _buffer;
+    };
+
+    _this.getAt = function(index) {
+      var bufIndex = Math.floor(index / 8);
+      return ( (_buffer[bufIndex] >>> (7 - index % 8) ) & 1) == 1;
+    };
+
+    _this.put = function(num, length) {
+      for (var i = 0; i < length; i += 1) {
+        _this.putBit( ( (num >>> (length - i - 1) ) & 1) == 1);
+      }
+    };
+
+    _this.getLengthInBits = function() {
+      return _length;
+    };
+
+    _this.putBit = function(bit) {
+
+      var bufIndex = Math.floor(_length / 8);
+      if (_buffer.length <= bufIndex) {
+        _buffer.push(0);
+      }
+
+      if (bit) {
+        _buffer[bufIndex] |= (0x80 >>> (_length % 8) );
+      }
+
+      _length += 1;
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qrNumber
+  //---------------------------------------------------------------------
+
+  var qrNumber = function(data) {
+
+    var _mode = QRMode.MODE_NUMBER;
+    var _data = data;
+
+    var _this = {};
+
+    _this.getMode = function() {
+      return _mode;
+    };
+
+    _this.getLength = function(buffer) {
+      return _data.length;
+    };
+
+    _this.write = function(buffer) {
+
+      var data = _data;
+
+      var i = 0;
+
+      while (i + 2 < data.length) {
+        buffer.put(strToNum(data.substring(i, i + 3) ), 10);
+        i += 3;
+      }
+
+      if (i < data.length) {
+        if (data.length - i == 1) {
+          buffer.put(strToNum(data.substring(i, i + 1) ), 4);
+        } else if (data.length - i == 2) {
+          buffer.put(strToNum(data.substring(i, i + 2) ), 7);
+        }
+      }
+    };
+
+    var strToNum = function(s) {
+      var num = 0;
+      for (var i = 0; i < s.length; i += 1) {
+        num = num * 10 + chatToNum(s.charAt(i) );
+      }
+      return num;
+    };
+
+    var chatToNum = function(c) {
+      if ('0' <= c && c <= '9') {
+        return c.charCodeAt(0) - '0'.charCodeAt(0);
+      }
+      throw 'illegal char :' + c;
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qrAlphaNum
+  //---------------------------------------------------------------------
+
+  var qrAlphaNum = function(data) {
+
+    var _mode = QRMode.MODE_ALPHA_NUM;
+    var _data = data;
+
+    var _this = {};
+
+    _this.getMode = function() {
+      return _mode;
+    };
+
+    _this.getLength = function(buffer) {
+      return _data.length;
+    };
+
+    _this.write = function(buffer) {
+
+      var s = _data;
+
+      var i = 0;
+
+      while (i + 1 < s.length) {
+        buffer.put(
+          getCode(s.charAt(i) ) * 45 +
+          getCode(s.charAt(i + 1) ), 11);
+        i += 2;
+      }
+
+      if (i < s.length) {
+        buffer.put(getCode(s.charAt(i) ), 6);
+      }
+    };
+
+    var getCode = function(c) {
+
+      if ('0' <= c && c <= '9') {
+        return c.charCodeAt(0) - '0'.charCodeAt(0);
+      } else if ('A' <= c && c <= 'Z') {
+        return c.charCodeAt(0) - 'A'.charCodeAt(0) + 10;
+      } else {
+        switch (c) {
+        case ' ' : return 36;
+        case '$' : return 37;
+        case '%' : return 38;
+        case '*' : return 39;
+        case '+' : return 40;
+        case '-' : return 41;
+        case '.' : return 42;
+        case '/' : return 43;
+        case ':' : return 44;
+        default :
+          throw 'illegal char :' + c;
+        }
+      }
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qr8BitByte
+  //---------------------------------------------------------------------
+
+  var qr8BitByte = function(data) {
+
+    var _mode = QRMode.MODE_8BIT_BYTE;
+    var _data = data;
+    var _bytes = qrcode.stringToBytes(data);
+
+    var _this = {};
+
+    _this.getMode = function() {
+      return _mode;
+    };
+
+    _this.getLength = function(buffer) {
+      return _bytes.length;
+    };
+
+    _this.write = function(buffer) {
+      for (var i = 0; i < _bytes.length; i += 1) {
+        buffer.put(_bytes[i], 8);
+      }
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qrKanji
+  //---------------------------------------------------------------------
+
+  var qrKanji = function(data) {
+
+    var _mode = QRMode.MODE_KANJI;
+    var _data = data;
+
+    var stringToBytes = qrcode.stringToBytesFuncs['SJIS'];
+    if (!stringToBytes) {
+      throw 'sjis not supported.';
+    }
+    !function(c, code) {
+      // self test for sjis support.
+      var test = stringToBytes(c);
+      if (test.length != 2 || ( (test[0] << 8) | test[1]) != code) {
+        throw 'sjis not supported.';
+      }
+    }('\u53cb', 0x9746);
+
+    var _bytes = stringToBytes(data);
+
+    var _this = {};
+
+    _this.getMode = function() {
+      return _mode;
+    };
+
+    _this.getLength = function(buffer) {
+      return ~~(_bytes.length / 2);
+    };
+
+    _this.write = function(buffer) {
+
+      var data = _bytes;
+
+      var i = 0;
+
+      while (i + 1 < data.length) {
+
+        var c = ( (0xff & data[i]) << 8) | (0xff & data[i + 1]);
+
+        if (0x8140 <= c && c <= 0x9FFC) {
+          c -= 0x8140;
+        } else if (0xE040 <= c && c <= 0xEBBF) {
+          c -= 0xC140;
+        } else {
+          throw 'illegal char at ' + (i + 1) + '/' + c;
+        }
+
+        c = ( (c >>> 8) & 0xff) * 0xC0 + (c & 0xff);
+
+        buffer.put(c, 13);
+
+        i += 2;
+      }
+
+      if (i < data.length) {
+        throw 'illegal char at ' + (i + 1);
+      }
+    };
+
+    return _this;
+  };
+
+  //=====================================================================
+  // GIF Support etc.
+  //
+
+  //---------------------------------------------------------------------
+  // byteArrayOutputStream
+  //---------------------------------------------------------------------
+
+  var byteArrayOutputStream = function() {
+
+    var _bytes = [];
+
+    var _this = {};
+
+    _this.writeByte = function(b) {
+      _bytes.push(b & 0xff);
+    };
+
+    _this.writeShort = function(i) {
+      _this.writeByte(i);
+      _this.writeByte(i >>> 8);
+    };
+
+    _this.writeBytes = function(b, off, len) {
+      off = off || 0;
+      len = len || b.length;
+      for (var i = 0; i < len; i += 1) {
+        _this.writeByte(b[i + off]);
+      }
+    };
+
+    _this.writeString = function(s) {
+      for (var i = 0; i < s.length; i += 1) {
+        _this.writeByte(s.charCodeAt(i) );
+      }
+    };
+
+    _this.toByteArray = function() {
+      return _bytes;
+    };
+
+    _this.toString = function() {
+      var s = '';
+      s += '[';
+      for (var i = 0; i < _bytes.length; i += 1) {
+        if (i > 0) {
+          s += ',';
+        }
+        s += _bytes[i];
+      }
+      s += ']';
+      return s;
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // base64EncodeOutputStream
+  //---------------------------------------------------------------------
+
+  var base64EncodeOutputStream = function() {
+
+    var _buffer = 0;
+    var _buflen = 0;
+    var _length = 0;
+    var _base64 = '';
+
+    var _this = {};
+
+    var writeEncoded = function(b) {
+      _base64 += String.fromCharCode(encode(b & 0x3f) );
+    };
+
+    var encode = function(n) {
+      if (n < 0) {
+        // error.
+      } else if (n < 26) {
+        return 0x41 + n;
+      } else if (n < 52) {
+        return 0x61 + (n - 26);
+      } else if (n < 62) {
+        return 0x30 + (n - 52);
+      } else if (n == 62) {
+        return 0x2b;
+      } else if (n == 63) {
+        return 0x2f;
+      }
+      throw 'n:' + n;
+    };
+
+    _this.writeByte = function(n) {
+
+      _buffer = (_buffer << 8) | (n & 0xff);
+      _buflen += 8;
+      _length += 1;
+
+      while (_buflen >= 6) {
+        writeEncoded(_buffer >>> (_buflen - 6) );
+        _buflen -= 6;
+      }
+    };
+
+    _this.flush = function() {
+
+      if (_buflen > 0) {
+        writeEncoded(_buffer << (6 - _buflen) );
+        _buffer = 0;
+        _buflen = 0;
+      }
+
+      if (_length % 3 != 0) {
+        // padding
+        var padlen = 3 - _length % 3;
+        for (var i = 0; i < padlen; i += 1) {
+          _base64 += '=';
+        }
+      }
+    };
+
+    _this.toString = function() {
+      return _base64;
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // base64DecodeInputStream
+  //---------------------------------------------------------------------
+
+  var base64DecodeInputStream = function(str) {
+
+    var _str = str;
+    var _pos = 0;
+    var _buffer = 0;
+    var _buflen = 0;
+
+    var _this = {};
+
+    _this.read = function() {
+
+      while (_buflen < 8) {
+
+        if (_pos >= _str.length) {
+          if (_buflen == 0) {
+            return -1;
+          }
+          throw 'unexpected end of file./' + _buflen;
+        }
+
+        var c = _str.charAt(_pos);
+        _pos += 1;
+
+        if (c == '=') {
+          _buflen = 0;
+          return -1;
+        } else if (c.match(/^\s$/) ) {
+          // ignore if whitespace.
+          continue;
+        }
+
+        _buffer = (_buffer << 6) | decode(c.charCodeAt(0) );
+        _buflen += 6;
+      }
+
+      var n = (_buffer >>> (_buflen - 8) ) & 0xff;
+      _buflen -= 8;
+      return n;
+    };
+
+    var decode = function(c) {
+      if (0x41 <= c && c <= 0x5a) {
+        return c - 0x41;
+      } else if (0x61 <= c && c <= 0x7a) {
+        return c - 0x61 + 26;
+      } else if (0x30 <= c && c <= 0x39) {
+        return c - 0x30 + 52;
+      } else if (c == 0x2b) {
+        return 62;
+      } else if (c == 0x2f) {
+        return 63;
+      } else {
+        throw 'c:' + c;
+      }
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // gifImage (B/W)
+  //---------------------------------------------------------------------
+
+  var gifImage = function(width, height) {
+
+    var _width = width;
+    var _height = height;
+    var _data = new Array(width * height);
+
+    var _this = {};
+
+    _this.setPixel = function(x, y, pixel) {
+      _data[y * _width + x] = pixel;
+    };
+
+    _this.write = function(out) {
+
+      //---------------------------------
+      // GIF Signature
+
+      out.writeString('GIF87a');
+
+      //---------------------------------
+      // Screen Descriptor
+
+      out.writeShort(_width);
+      out.writeShort(_height);
+
+      out.writeByte(0x80); // 2bit
+      out.writeByte(0);
+      out.writeByte(0);
+
+      //---------------------------------
+      // Global Color Map
+
+      // black
+      out.writeByte(0x00);
+      out.writeByte(0x00);
+      out.writeByte(0x00);
+
+      // white
+      out.writeByte(0xff);
+      out.writeByte(0xff);
+      out.writeByte(0xff);
+
+      //---------------------------------
+      // Image Descriptor
+
+      out.writeString(',');
+      out.writeShort(0);
+      out.writeShort(0);
+      out.writeShort(_width);
+      out.writeShort(_height);
+      out.writeByte(0);
+
+      //---------------------------------
+      // Local Color Map
+
+      //---------------------------------
+      // Raster Data
+
+      var lzwMinCodeSize = 2;
+      var raster = getLZWRaster(lzwMinCodeSize);
+
+      out.writeByte(lzwMinCodeSize);
+
+      var offset = 0;
+
+      while (raster.length - offset > 255) {
+        out.writeByte(255);
+        out.writeBytes(raster, offset, 255);
+        offset += 255;
+      }
+
+      out.writeByte(raster.length - offset);
+      out.writeBytes(raster, offset, raster.length - offset);
+      out.writeByte(0x00);
+
+      //---------------------------------
+      // GIF Terminator
+      out.writeString(';');
+    };
+
+    var bitOutputStream = function(out) {
+
+      var _out = out;
+      var _bitLength = 0;
+      var _bitBuffer = 0;
+
+      var _this = {};
+
+      _this.write = function(data, length) {
+
+        if ( (data >>> length) != 0) {
+          throw 'length over';
+        }
+
+        while (_bitLength + length >= 8) {
+          _out.writeByte(0xff & ( (data << _bitLength) | _bitBuffer) );
+          length -= (8 - _bitLength);
+          data >>>= (8 - _bitLength);
+          _bitBuffer = 0;
+          _bitLength = 0;
+        }
+
+        _bitBuffer = (data << _bitLength) | _bitBuffer;
+        _bitLength = _bitLength + length;
+      };
+
+      _this.flush = function() {
+        if (_bitLength > 0) {
+          _out.writeByte(_bitBuffer);
+        }
+      };
+
+      return _this;
+    };
+
+    var getLZWRaster = function(lzwMinCodeSize) {
+
+      var clearCode = 1 << lzwMinCodeSize;
+      var endCode = (1 << lzwMinCodeSize) + 1;
+      var bitLength = lzwMinCodeSize + 1;
+
+      // Setup LZWTable
+      var table = lzwTable();
+
+      for (var i = 0; i < clearCode; i += 1) {
+        table.add(String.fromCharCode(i) );
+      }
+      table.add(String.fromCharCode(clearCode) );
+      table.add(String.fromCharCode(endCode) );
+
+      var byteOut = byteArrayOutputStream();
+      var bitOut = bitOutputStream(byteOut);
+
+      // clear code
+      bitOut.write(clearCode, bitLength);
+
+      var dataIndex = 0;
+
+      var s = String.fromCharCode(_data[dataIndex]);
+      dataIndex += 1;
+
+      while (dataIndex < _data.length) {
+
+        var c = String.fromCharCode(_data[dataIndex]);
+        dataIndex += 1;
+
+        if (table.contains(s + c) ) {
+
+          s = s + c;
+
+        } else {
+
+          bitOut.write(table.indexOf(s), bitLength);
+
+          if (table.size() < 0xfff) {
+
+            if (table.size() == (1 << bitLength) ) {
+              bitLength += 1;
+            }
+
+            table.add(s + c);
+          }
+
+          s = c;
+        }
+      }
+
+      bitOut.write(table.indexOf(s), bitLength);
+
+      // end code
+      bitOut.write(endCode, bitLength);
+
+      bitOut.flush();
+
+      return byteOut.toByteArray();
+    };
+
+    var lzwTable = function() {
+
+      var _map = {};
+      var _size = 0;
+
+      var _this = {};
+
+      _this.add = function(key) {
+        if (_this.contains(key) ) {
+          throw 'dup key:' + key;
+        }
+        _map[key] = _size;
+        _size += 1;
+      };
+
+      _this.size = function() {
+        return _size;
+      };
+
+      _this.indexOf = function(key) {
+        return _map[key];
+      };
+
+      _this.contains = function(key) {
+        return typeof _map[key] != 'undefined';
+      };
+
+      return _this;
+    };
+
+    return _this;
+  };
+
+  var createDataURL = function(width, height, getPixel) {
+    var gif = gifImage(width, height);
+    for (var y = 0; y < height; y += 1) {
+      for (var x = 0; x < width; x += 1) {
+        gif.setPixel(x, y, getPixel(x, y) );
+      }
+    }
+
+    var b = byteArrayOutputStream();
+    gif.write(b);
+
+    var base64 = base64EncodeOutputStream();
+    var bytes = b.toByteArray();
+    for (var i = 0; i < bytes.length; i += 1) {
+      base64.writeByte(bytes[i]);
+    }
+    base64.flush();
+
+    return 'data:image/gif;base64,' + base64;
+  };
+
+  //---------------------------------------------------------------------
+  // returns qrcode function.
+
+  return qrcode;
+}();
+
+// multibyte support
+!function() {
+
+  qrcode.stringToBytesFuncs['UTF-8'] = function(s) {
+    // http://stackoverflow.com/questions/18729405/how-to-convert-utf8-string-to-byte-array
+    function toUTF8Array(str) {
+      var utf8 = [];
+      for (var i=0; i < str.length; i++) {
+        var charcode = str.charCodeAt(i);
+        if (charcode < 0x80) utf8.push(charcode);
+        else if (charcode < 0x800) {
+          utf8.push(0xc0 | (charcode >> 6),
+              0x80 | (charcode & 0x3f));
+        }
+        else if (charcode < 0xd800 || charcode >= 0xe000) {
+          utf8.push(0xe0 | (charcode >> 12),
+              0x80 | ((charcode>>6) & 0x3f),
+              0x80 | (charcode & 0x3f));
+        }
+        // surrogate pair
+        else {
+          i++;
+          // UTF-16 encodes 0x10000-0x10FFFF by
+          // subtracting 0x10000 and splitting the
+          // 20 bits of 0x0-0xFFFFF into two halves
+          charcode = 0x10000 + (((charcode & 0x3ff)<<10)
+            | (str.charCodeAt(i) & 0x3ff));
+          utf8.push(0xf0 | (charcode >>18),
+              0x80 | ((charcode>>12) & 0x3f),
+              0x80 | ((charcode>>6) & 0x3f),
+              0x80 | (charcode & 0x3f));
+        }
+      }
+      return utf8;
+    }
+    return toUTF8Array(s);
+  };
+
+}();
+
+(function (factory) {
+  if (typeof define === 'function' && define.amd) {
+      define([], factory);
+  } else if (typeof exports === 'object') {
+      module.exports = factory();
+  }
+}(function () {
+    return qrcode;
+}));
+
+return qrcode;})();
+(function(){var module,exports,define;
+!function(f){typeof module!='undefined'&&typeof exports=='object'?module.exports=f():typeof define!='undefined'&&define.amd?define(f):window.fflate=f()}(function(){var _e={};"use strict";_e.deflate=xt,_e.deflateSync=zt,_e.inflate=St,_e.inflateSync=At,_e.gzip=Tt,_e.compress=Tt,_e.gzipSync=It,_e.compressSync=It,_e.gunzip=Ft,_e.gunzipSync=qt,_e.zlib=jt,_e.zlibSync=Gt,_e.unzlib=Bt,_e.unzlibSync=Ht,_e.gzip=Tt,_e.compress=Tt,_e.decompress=Vt,_e.decompressSync=Yt,_e.strToU8=tn,_e.strFromU8=nn,_e.zip=mn,_e.zipSync=bn,_e.unzip=Sn,_e.unzipSync=An;var t=(typeof module!='undefined'&&typeof exports=='object'?function(_f){"use strict";var e,t,r,n=";var __w=require('worker_threads');__w.parentPort.on('message',function(m){onmessage({data:m})}),postMessage=function(m,t){__w.parentPort.postMessage(m,t)},close=process.exit;self=global";try{e=require("worker_threads"),t=e.Worker,r=e.isMarkedAsUntransferable}catch(e){}_f.default=t?function(e,o,s,a){var u=!1,i=new t(e+n,{eval:!0}).on("error",function(e){return a(e,null)}).on("message",function(e){return a(null,e)}).on("exit",function(e){e&&!u&&a(Error("exited with code "+e),null)});return i.postMessage(s),i.postMessage=function(e,n){r&&n&&(n=n.filter(function(e){return!r(e)})),t.prototype.postMessage.call(i,e,n)},i.terminate=function(){return u=!0,t.prototype.terminate.call(i)},i}:function(e,t,r,n){setImmediate(function(){return n(Error("async operations unsupported - update to Node 12+ (or Node 10-11 with the --experimental-worker CLI flag)"),null)});var o=function(){};return{terminate:o,postMessage:o}};return _f}:function(_f){"use strict";var e={};_f.default=function(r,t,s,a){var n=new Worker(e[t]||(e[t]=URL.createObjectURL(new Blob([r+';addEventListener("error",function(e){e=e.error;postMessage({$e$:[e.message,e.code,e.stack]})})'],{type:"text/javascript"}))));return n.onmessage=function(e){var r=e.data,t=r.$e$;if(t){var s=Error(t[0]);s.code=t[1],s.stack=t[2],a(s,null)}else a(null,r)},n.postMessage(s),n};return _f})({}),n=Uint8Array,r=Uint16Array,e=Int32Array,i=new n([0,0,0,0,0,0,0,0,1,1,1,1,2,2,2,2,3,3,3,3,4,4,4,4,5,5,5,5,0,0,0,0]),o=new n([0,0,0,0,1,1,2,2,3,3,4,4,5,5,6,6,7,7,8,8,9,9,10,10,11,11,12,12,13,13,0,0]),s=new n([16,17,18,0,8,7,9,6,10,5,11,4,12,3,13,2,14,1,15]),a=function(t,n){for(var i=new r(31),o=0;o<31;++o)i[o]=n+=1<<t[o-1];var s=new e(i[30]);for(o=1;o<30;++o)for(var a=i[o];a<i[o+1];++a)s[a]=a-i[o]<<5|o;return{b:i,r:s}},u=a(i,2),h=u.b,f=u.r;h[28]=258,f[258]=28;for(var c=a(o,0),l=c.b,p=c.r,v=new r(32768),d=0;d<32768;++d){var g=(43690&d)>>1|(21845&d)<<1;v[d]=((65280&(g=(61680&(g=(52428&g)>>2|(13107&g)<<2))>>4|(3855&g)<<4))>>8|(255&g)<<8)>>1}var y=function(t,n,e){for(var i=t.length,o=0,s=new r(n);o<i;++o)t[o]&&++s[t[o]-1];var a,u=new r(n);for(o=1;o<n;++o)u[o]=u[o-1]+s[o-1]<<1;if(e){a=new r(1<<n);var h=15-n;for(o=0;o<i;++o)if(t[o])for(var f=o<<4|t[o],c=n-t[o],l=u[t[o]-1]++<<c,p=l|(1<<c)-1;l<=p;++l)a[v[l]>>h]=f}else for(a=new r(i),o=0;o<i;++o)t[o]&&(a[o]=v[u[t[o]-1]++]>>15-t[o]);return a},m=new n(288);for(d=0;d<144;++d)m[d]=8;for(d=144;d<256;++d)m[d]=9;for(d=256;d<280;++d)m[d]=7;for(d=280;d<288;++d)m[d]=8;var b=new n(32);for(d=0;d<32;++d)b[d]=5;var w=y(m,9,0),x=y(m,9,1),z=y(b,5,0),k=y(b,5,1),M=function(t){for(var n=t[0],r=1;r<t.length;++r)t[r]>n&&(n=t[r]);return n},S=function(t,n,r){var e=n/8|0;return(t[e]|t[e+1]<<8)>>(7&n)&r},A=function(t,n){var r=n/8|0;return(t[r]|t[r+1]<<8|t[r+2]<<16)>>(7&n)},D=function(t){return(t+7)/8|0},C=function(t,r,e){return(null==r||r<0)&&(r=0),(null==e||e>t.length)&&(e=t.length),new n(t.subarray(r,e))};_e.FlateErrorCode={UnexpectedEOF:0,InvalidBlockType:1,InvalidLengthLiteral:2,InvalidDistance:3,StreamFinished:4,NoStreamHandler:5,InvalidHeader:6,NoCallback:7,InvalidUTF8:8,InvalidExtraField:9,InvalidDate:10,FilenameTooLong:11,StreamFinishing:12,InvalidZipData:13,UnknownCompressionMethod:14,CommentTooLong:15};var T=["unexpected EOF","invalid block type","invalid length/literal","invalid distance","stream finished","no stream handler",,"no callback","invalid UTF-8 data","invalid extra field","date not in range 1980-2099","filename too long","stream finishing","invalid zip data","comment too long"],I=function(t,n,r){var e=Error(n||T[t]);if(e.code=t,Error.captureStackTrace&&Error.captureStackTrace(e,I),!r)throw e;return e},U=function(t,r,e,a){var u=t.length,f=a?a.length:0,c=8*u,p=!e,v=r.i,d=p||2!=v,g=r.f||0,m=r.p||0,b=r.b||0,w=r.l,z=r.d,T=r.m,U=r.n;if(!u||g&&!w)return p?new n(0):e.subarray(0,r.b||0);p&&(e=new n(3*u));var O=function(t){var r=e.length;if(t>r){var i=new n(Math.max(2*r,t));i.set(e),e=i}};do{if(!w){g=S(t,m,1);var F=S(t,m+1,3);if(m+=3,!F){var q=t[(V=D(m)+4)-4]|t[V-3]<<8,E=V+q;if(E>u){v&&I(0);break}d&&O(b+q),e.set(t.subarray(V,Math.min(E,V+e.length-b)),b),r.b=b+=q,r.p=m=8*E,r.f=g;continue}if(1==F)w=x,z=k,T=9,U=5;else if(2==F){var Z=S(t,m,31)+257,j=S(t,m+10,15)+4,G=Z+S(t,m+5,31)+1;m+=14;for(var $=new n(G),L=new n(19),B=0;B<j;++B)L[s[B]]=S(t,m+3*B,7);m+=3*j;var H=M(L),N=(1<<H)-1,P=y(L,H,1);for(B=0;B<G;){var V,Y=P[S(t,m,N)];if(m+=15&Y,(V=Y>>4)<16)$[B++]=V;else{var J=0,K=0;for(16==V?(K=3+S(t,m,3),m+=2,J=$[B-1]):17==V?(K=3+S(t,m,7),m+=3):18==V&&(K=11+S(t,m,127),m+=7);K--;)$[B++]=J}}var Q=$.subarray(0,Z),R=$.subarray(Z);T=M(Q),U=M(R),w=y(Q,T,1),z=y(R,U,1)}else I(1);if(m>c){v&&I(0);break}}d&&O(b+131072);for(var W=(1<<T)-1,X=(1<<U)-1,_=m;;_=m){var tt=(J=w[A(t,m)&W])>>4;if((m+=15&J)>c){v&&I(0);break}if(J||I(2),tt<256)e[b++]=tt;else{if(256==tt){_=m,w=null;break}var nt=tt-254;tt>264&&(nt=S(t,m,(1<<(it=i[B=tt-257]))-1)+h[B],m+=it);var rt=z[A(t,m)&X],et=rt>>4;if(rt||I(3),m+=15&rt,R=l[et],et>3){var it=o[et];R+=A(t,m)&(1<<it)-1,m+=it}if(m>c){v&&I(0);break}d&&O(b+131072);var ot=b+nt;if(b<R){var st=f-R,at=Math.min(R,ot);for(st+b<0&&I(3);b<at;++b)e[b]=a[st+b]}for(;b<ot;++b)e[b]=e[b-R]}}r.l=w,r.p=_,r.b=b,r.f=g,w&&(g=1,r.m=T,r.d=z,r.n=U)}while(!g&&(d||b<e.length));return b!=e.length&&p?C(e,0,b):e.subarray(0,b)},O=function(t,n,r){var e=n/8|0;t[e]|=r<<=7&n,t[e+1]|=r>>8},F=function(t,n,r){var e=n/8|0;t[e]|=r<<=7&n,t[e+1]|=r>>8,t[e+2]|=r>>16},q=function(t,e){for(var i=[],o=0;o<t.length;++o)t[o]&&i.push({s:o,f:t[o]});var s=i.length,a=i.slice();if(s<=1){var u=s&&i[0].s,h=new n(u+1);return h[u]=1,{t:h,l:1}}i.sort(function(t,n){return t.f-n.f}),i.push({s:-1,f:25001});var f=i[0],c=i[1],l=0,p=1,v=2;for(i[0]={s:-1,f:f.f+c.f,l:f,r:c};p!=s-1;)f=i[i[l].f<i[v].f?l++:v++],c=i[l!=p&&i[l].f<i[v].f?l++:v++],i[p++]={s:-1,f:f.f+c.f,l:f,r:c};var d=a[0].s;for(o=1;o<s;++o)a[o].s>d&&(d=a[o].s);var g=new r(d+1),y=E(i[p-1],g,0);if(y>e){o=0;var m=0,b=y-e,w=1<<b;for(a.sort(function(t,n){return g[n.s]-g[t.s]||t.f-n.f});o<s;++o){var x=a[o].s;if(!(g[x]>e))break;m+=w-(1<<y-g[x]),g[x]=e}for(m>>=b;m>0;){var z=a[o].s;g[z]<e?m-=1<<e-g[z]++-1:++o}for(;o>=0&&m;--o){var k=a[o].s;g[k]==e&&(--g[k],++m)}y=e}return{t:new n(g),l:y}},E=function(t,n,r){return-1==t.s?Math.max(E(t.l,n,r+1),E(t.r,n,r+1)):n[t.s]=r},Z=function(t){for(var n=t.length;n&&!t[--n];);for(var e=new r(++n),i=0,o=t[0],s=1,a=function(t){e[i++]=t},u=1;u<=n;++u)if(t[u]==o&&u!=n)++s;else{if(!o&&s>2){for(;s>138;s-=138)a(32754);s>2&&(a(s>10?s-11<<5|28690:s-3<<5|12305),s=0)}else if(s>3){for(a(o),--s;s>6;s-=6)a(8304);s>2&&(a(s-3<<5|8208),s=0)}for(;s--;)a(o);s=1,o=t[u]}return{c:e.subarray(0,i),n:n}},j=function(t,n){for(var r=0,e=0;e<n.length;++e)r+=t[e]*n[e];return r},G=function(t,n,r){var e=r.length,i=D(n+2);t[i]=e,t[i+1]=e>>8,t[i+2]=255^t[i],t[i+3]=255^t[i+1];for(var o=0;o<e;++o)t[i+o+4]=r[o];return 8*(i+4+e)},$=function(t,n,e,a,u,h,f,c,l,p,v){O(n,v++,e),++u[256];for(var d=q(u,15),g=d.t,x=d.l,k=q(h,15),M=k.t,S=k.l,A=Z(g),D=A.c,C=A.n,T=Z(M),I=T.c,U=T.n,E=new r(19),$=0;$<D.length;++$)++E[31&D[$]];for($=0;$<I.length;++$)++E[31&I[$]];for(var L=q(E,7),B=L.t,H=L.l,N=19;N>4&&!B[s[N-1]];--N);var P,V,Y,J,K=p+5<<3,Q=j(u,m)+j(h,b)+f,R=j(u,g)+j(h,M)+f+14+3*N+j(E,B)+2*E[16]+3*E[17]+7*E[18];if(l>=0&&K<=Q&&K<=R)return G(n,v,t.subarray(l,l+p));if(O(n,v,1+(R<Q)),v+=2,R<Q){P=y(g,x,0),V=g,Y=y(M,S,0),J=M;var W=y(B,H,0);for(O(n,v,C-257),O(n,v+5,U-1),O(n,v+10,N-4),v+=14,$=0;$<N;++$)O(n,v+3*$,B[s[$]]);v+=3*N;for(var X=[D,I],_=0;_<2;++_){var tt=X[_];for($=0;$<tt.length;++$)O(n,v,W[rt=31&tt[$]]),v+=B[rt],rt>15&&(O(n,v,tt[$]>>5&127),v+=tt[$]>>12)}}else P=w,V=m,Y=z,J=b;for($=0;$<c;++$){var nt=a[$];if(nt>255){var rt;F(n,v,P[257+(rt=nt>>18&31)]),v+=V[rt+257],rt>7&&(O(n,v,nt>>23&31),v+=i[rt]);var et=31&nt;F(n,v,Y[et]),v+=J[et],et>3&&(F(n,v,nt>>5&8191),v+=o[et])}else F(n,v,P[nt]),v+=V[nt]}return F(n,v,P[256]),v+V[256]},L=new e([65540,131080,131088,131104,262176,1048704,1048832,2114560,2117632]),B=new n(0),H=function(t,s,a,u,h,c){var l=null==c.z?t.length:c.z,v=new n(u+l+5*(1+Math.ceil(l/7e3))+h),d=v.subarray(u,v.length-h),g=c.l,y=7&(c.r||0),m=c.w||0;if(s){y&&(d[0]=c.r>>3);for(var b=L[s-1],w=b>>13,x=8191&b,z=(1<<a)-1,k=c.p||new r(32768),M=c.h||new r(z+1),S=Math.ceil(a/3),A=2*S,T=function(n){return(t[n]^t[n+1]<<S^t[n+2]<<A)&z},I=new e(25e3),U=new r(288),O=new r(32),F=0,q=0,E=c.i||0,Z=0,j=m;E+2<l;++E){var B=T(E),H=32767&E,N=M[B];if(k[H]=N,M[B]=H,m<=E){var P=l-E;if((F>7e3||Z>24576)&&(P>423||!g)){y=$(t,d,0,I,U,O,q,Z,j,E-j,y),Z=F=q=0,j=E;for(var V=0;V<286;++V)U[V]=0;for(V=0;V<30;++V)O[V]=0}var Y=2,J=0,K=x,Q=H-N&32767;if(P>2&&B==T(E-Q))for(var R=Math.min(w,P)-1,W=Math.min(32767,E),X=Math.min(258,P);Q<=W&&--K&&H!=N;){if(t[E+Y]==t[E+Y-Q]){for(var _=0;_<X&&t[E+_]==t[E+_-Q];++_);if(_>Y){if(Y=_,J=Q,_>R)break;var tt=Math.min(Q,_-2),nt=0;for(V=0;V<tt;++V){var rt=E-Q+V&32767,et=rt-k[rt]&32767;et>nt&&(nt=et,N=rt)}}}Q+=(H=N)-(N=k[H])&32767}if(J){I[Z++]=268435456|f[Y]<<18|p[J];var it=31&f[Y],ot=31&p[J];q+=i[it]+o[ot],++U[257+it],++O[ot],m=E+Y,++F}else I[Z++]=t[E],++U[t[E]]}}for(E=Math.max(E,m);E<l;++E)I[Z++]=t[E],++U[t[E]];y=$(t,d,g,I,U,O,q,Z,j,E-j,y),g||(c.r=7&y|d[y/8|0]<<3,y-=7,c.h=M,c.p=k,c.i=E)}else{var st=Math.max(l,m+g);for(E=m;E<st;E+=65535){var at=E+65535;at>=l&&(d[y/8|0]=g,at=l),y=G(d,y+1,t.subarray(E,at))}c.i=l}return C(v,0,u+D(y)+h)},N=function(){for(var t=new Int32Array(256),n=0;n<256;++n){for(var r=n,e=9;--e;)r=(1&r&&-306674912)^r>>>1;t[n]=r}return t}(),P=function(){var t=-1;return{p:function(n){for(var r=t,e=0;e<n.length;++e)r=N[255&r^n[e]]^r>>>8;t=r},d:function(){return~t}}},V=function(){var t=1,n=0;return{p:function(r){for(var e=t,i=n,o=0|r.length,s=0;s!=o;){for(var a=Math.min(s+2655,o);s<a;++s)i+=e+=r[s];e=(65535&e)+15*(e>>16),i=(65535&i)+15*(i>>16)}t=e,n=i},d:function(){return(255&(t%=65521))<<24|(65280&t)<<8|(255&(n%=65521))<<8|n>>8}}},Y=function(t,r,e,i,o){if(!o&&(o={l:1},r.dictionary)){var s=r.dictionary.subarray(-32768),a=new n(s.length+t.length);a.set(s),a.set(t,s.length),t=a,o.w=s.length}return H(t,null==r.level?6:r.level,null==r.mem?o.l?Math.ceil(1.5*Math.max(8,Math.min(13,Math.log(t.length)))):20:12+r.mem,e,i,o)},J=function(t,n){var r={};for(var e in t)r[e]=t[e];for(var e in n)r[e]=n[e];return r},K=function(t,n,r){for(var e=t(),i=""+t,o=i.slice(i.indexOf("[")+1,i.lastIndexOf("]")).replace(/\s+/g,"").split(","),s=0;s<e.length;++s){var a=e[s],u=o[s];if("function"==typeof a){n+=";"+u+"=";var h=""+a;if(a.prototype)if(-1!=h.indexOf("[native code]")){var f=h.indexOf(" ",8)+1;n+=h.slice(f,h.indexOf("(",f))}else for(var c in n+=h,a.prototype)n+=";"+u+".prototype."+c+"="+a.prototype[c];else n+=h}else r[u]=a}return n},Q=[],R=function(n,r,e,i,o){if(!Q[i]){for(var s="",a={},u=0;u<n.length;++u)s=K(n[u],s,a);Q[i]={c:s,e:a}}var h=J({},Q[i].e);return(0,t.default)(Q[i].c+";$x$="+e+";onmessage=function(e){for(var k in e.data)self[k]=e.data[k];"+r+"}",i,h,o)},W=function(){return[n,r,e,i,o,s,h,l,x,k,v,T,y,M,S,A,D,C,I,U,At,et,it]},X=function(){return[n,r,e,i,o,s,f,p,w,m,z,b,v,L,B,y,O,F,q,E,Z,j,G,$,D,C,H,Y,zt,et]},_=function(){return[lt,dt,ft,P,N]},tt=function(){return[pt,vt]},nt=function(){return[gt,ft,V]},rt=function(){return[yt]},et=function(t){return postMessage(t,[t.buffer])},it=function(t){return t&&{out:t.size&&new n(t.size),dictionary:t.dictionary}},ot=function(t,n,r,e,i,o){var s=R(r,"onmessage=$x$",e,i,function(t,n){s.terminate(),o(t,n)});return s.postMessage([t,n],n.consume?[t.buffer]:[]),function(){s.terminate()}},st=function(t,n,r,e,i,o,s){var a=0,u=R(t,"var s;onmessage=function(e){var m=e.data;Array.isArray(m)?m[0]?(s.push(m[0],m[1]),postMessage([m[0].length])):s.flush(m[1]):(s=$x$(m)).ondata=function(d,f){postMessage([d,f],[d.buffer])}}",e,i,function(t,r){n.ondata||I(5),t?(u.terminate(),n.ondata(t,null,null)):Array.isArray(r)?1==r.length?(n.queuedSize-=r[0],n.ondrain&&n.ondrain(r[0]),3!=a||n.queuedSize||u.terminate()):(r[1]&&(a|=2),n.ondata(t,r[0],r[1])):s(r)});u.postMessage(r),n.queuedSize=0,n.push=function(t,r){n.ondata||I(5),a&&n.ondata(I(4,0,1),null,null),n.queuedSize+=t.length,r&&(a|=1),u.postMessage([t,r],"[object ArrayBuffer]"==Object.prototype.toString.call(t.buffer)?[t.buffer]:[])},n.terminate=function(){u.terminate()},o&&(n.flush=function(t){u.postMessage([0,t])})},at=function(t,n){return t[n]|t[n+1]<<8},ut=function(t,n){return(t[n]|t[n+1]<<8|t[n+2]<<16|t[n+3]<<24)>>>0},ht=function(t,n){return ut(t,n)+4294967296*ut(t,n+4)},ft=function(t,n,r){for(;r;++n)t[n]=r,r>>>=8},ct=function(t,n,r){for(;r;++n)r-=t[n]=r%256,r/=256},lt=function(t,n){var r=n.filename;if(t[0]=31,t[1]=139,t[2]=8,t[8]=n.level<2?4:9==n.level?2:0,t[9]=3,0!=n.mtime&&ft(t,4,Math.floor(new Date(n.mtime||Date.now())/1e3)),r){t[3]=8;for(var e=0;e<=r.length;++e)t[e+10]=r.charCodeAt(e)}},pt=function(t){31==t[0]&&139==t[1]&&8==t[2]||I(6,"invalid gzip data");var n=t[3],r=10;4&n&&(r+=2+(t[10]|t[11]<<8));for(var e=(n>>3&1)+(n>>4&1);e>0;e-=!t[r++]);return r+(2&n)},vt=function(t){var n=t.length;return(t[n-4]|t[n-3]<<8|t[n-2]<<16|t[n-1]<<24)>>>0},dt=function(t){return 10+(t.filename?t.filename.length+1:0)},gt=function(t,n){var r=n.level,e=0==r?0:r<6?1:9==r?3:2;if(t[0]=120,t[1]=e<<6|(n.dictionary&&32),t[1]|=31-(t[0]<<8|t[1])%31,n.dictionary){var i=V();i.p(n.dictionary),ft(t,2,i.d())}},yt=function(t,n){return(8!=(15&t[0])||t[0]>>4>7||(t[0]<<8|t[1])%31)&&I(6,"invalid zlib data"),(t[1]>>5&1)==+!n&&I(6,"invalid zlib data: "+(32&t[1]?"need":"unexpected")+" dictionary"),2+(t[1]>>3&4)};function mt(t,n){return"function"==typeof t&&(n=t,t={}),this.ondata=n,t}var bt=function(){function t(t,r){if("function"==typeof t&&(r=t,t={}),this.ondata=r,this.o=t||{},this.s={l:0,z:0},this.b=new n(98304),this.o.dictionary){var e=this.o.dictionary.subarray(-32768);this.b.set(e),this.s.z=this.s.w=e.length}}return t.prototype.p=function(t,n){this.ondata(Y(t,this.o,0,0,this.s),n)},t.prototype.push=function(t,r){this.ondata||I(5),this.s.l&&I(4);var e=t.length+this.s.z;if(e>this.b.length){if(e>2*this.b.length-32768){var i=new n(-32768&e);i.set(this.b.subarray(0,this.s.z)),this.b=i}var o=this.b.length-this.s.z;this.b.set(t.subarray(0,o),this.s.z),this.s.z=this.b.length,this.p(this.b,!1),this.b.set(this.b.subarray(-32768)),this.b.set(t.subarray(o),32768),this.s.z=t.length-o+32768,this.s.i=32766,this.s.w=32768}else this.b.set(t,this.s.z),this.s.z+=t.length;this.s.l=1&r,(this.s.z>this.s.w+8191||r)&&(this.p(this.b,r||!1),this.s.w=this.s.i,this.s.i-=2),r&&(this.s=this.o={l:1},this.b=B)},t.prototype.flush=function(t){if(this.ondata||I(5),this.s.l&&I(4),this.p(this.b,!1),this.s.w=this.s.i,this.s.i-=2,t){var r=new n(6);r[0]=this.s.r>>3;var e=G(r,1+(7&this.s.r),B);this.s.r=0,this.ondata(r.subarray(0,e>>3),!1)}},t}();_e.Deflate=bt;var wt=function(){return function(t,n){st([X,function(){return[bt]}],this,mt.call(this,t,n),function(t){return new bt(t)},6,1)}}();function xt(t,n,r){return r||(r=n,n={}),"function"!=typeof r&&I(7),ot(t,n,[X],function(t){return et(zt(t.data[0],t.data[1]))},0,r)}function zt(t,n){return Y(t,n||{},0,0)}_e.AsyncDeflate=wt;var kt=function(){function t(t,r){"function"==typeof t&&(r=t,t={}),this.ondata=r;var e=t&&t.dictionary&&t.dictionary.subarray(-32768);this.s={i:0,b:e?e.length:0},this.o=new n(32768),this.p=new n(0),e&&this.o.set(e)}return t.prototype.e=function(t){if(this.ondata||I(5),this.d&&I(4),this.p.length){if(t.length){var r=new n(this.p.length+t.length);r.set(this.p),r.set(t,this.p.length),this.p=r}}else this.p=t},t.prototype.c=function(t){this.s.i=+(this.d=t||!1);var r=this.s.b,e=U(this.p,this.s,this.o);if(this.ondata(C(e,r,this.s.b),this.d),this.o=new n(e.buffer,e.byteOffset),this.s.b>262144){var i=this.o.subarray(this.s.b-32768,this.s.b);this.o.length>1048575&&(this.o=new n(524288)),this.o.set(i),this.s.b=32768}this.p=C(this.p,this.s.p/8|0),this.s.p&=7},t.prototype.push=function(t,n){this.e(t),this.c(n)},t}();_e.Inflate=kt;var Mt=function(){return function(t,n){st([W,function(){return[kt]}],this,mt.call(this,t,n),function(t){return new kt(t)},7,0)}}();function St(t,n,r){return r||(r=n,n={}),"function"!=typeof r&&I(7),ot(t,n,[W],function(t){return et(At(t.data[0],it(t.data[1])))},1,r)}function At(t,n){return U(t,{i:2},n&&n.out,n&&n.dictionary)}_e.AsyncInflate=Mt;var Dt=function(){function t(t,n){this.c=P(),this.l=0,this.v=1,bt.call(this,t,n)}return t.prototype.push=function(t,n){this.c.p(t),this.l+=t.length,bt.prototype.push.call(this,t,n)},t.prototype.p=function(t,n){var r=Y(t,this.o,this.v&&dt(this.o),n&&8,this.s);this.v&&(lt(r,this.o),this.v=0),n&&(ft(r,r.length-8,this.c.d()),ft(r,r.length-4,this.l)),this.ondata(r,n)},t.prototype.flush=function(t){bt.prototype.flush.call(this,t)},t}();_e.Gzip=Dt,_e.Compress=Dt;var Ct=function(){return function(t,n){st([X,_,function(){return[bt,Dt]}],this,mt.call(this,t,n),function(t){return new Dt(t)},8,1)}}();function Tt(t,n,r){return r||(r=n,n={}),"function"!=typeof r&&I(7),ot(t,n,[X,_,function(){return[It]}],function(t){return et(It(t.data[0],t.data[1]))},2,r)}function It(t,n){n||(n={});var r=P(),e=t.length;r.p(t);var i=Y(t,n,dt(n),8),o=i.length;return lt(i,n),ft(i,o-8,r.d()),ft(i,o-4,e),i}_e.AsyncGzip=Ct,_e.AsyncCompress=Ct;var Ut=function(){function t(t,n){this.v=1,this.r=0,kt.call(this,t,n)}return t.prototype.push=function(t,r){for(;;){if(kt.prototype.e.call(this,t),this.r+=t.length,this.v){var e=this.p.subarray(this.v-1),i=e.length>3?pt(e):4;if(i>e.length){if(!r)return}else this.v>1&&this.onmember&&this.onmember(this.r-e.length);this.p=e.subarray(i),this.v=0}if(kt.prototype.c.call(this,0),!this.s.f||this.s.l)break;this.v=D(this.s.p)+9,this.s={i:0},this.o=new n(0),t=new n(0)}r&&kt.prototype.c.call(this,r)},t}();_e.Gunzip=Ut;var Ot=function(){return function(t,n){var r=this;st([W,tt,function(){return[kt,Ut]}],this,mt.call(this,t,n),function(t){var n=new Ut(t);return n.onmember=function(t){return postMessage(t)},n},9,0,function(t){return r.onmember&&r.onmember(t)})}}();function Ft(t,n,r){return r||(r=n,n={}),"function"!=typeof r&&I(7),ot(t,n,[W,tt,function(){return[qt]}],function(t){return et(qt(t.data[0],t.data[1]))},3,r)}function qt(t,r){var e=pt(t),i=t.length-e-8,o=vt(t);return(i<0||o>1032*i)&&I(6,"invalid gzip data"),U(t.subarray(e,-8),{i:2},r&&r.out||new n(o),r&&r.dictionary)}_e.AsyncGunzip=Ot;var Et=function(){function t(t,n){this.c=V(),this.v=1,bt.call(this,t,n)}return t.prototype.push=function(t,n){this.c.p(t),bt.prototype.push.call(this,t,n)},t.prototype.p=function(t,n){var r=Y(t,this.o,this.v&&(this.o.dictionary?6:2),n&&4,this.s);this.v&&(gt(r,this.o),this.v=0),n&&ft(r,r.length-4,this.c.d()),this.ondata(r,n)},t.prototype.flush=function(t){bt.prototype.flush.call(this,t)},t}();_e.Zlib=Et;var Zt=function(){return function(t,n){st([X,nt,function(){return[bt,Et]}],this,mt.call(this,t,n),function(t){return new Et(t)},10,1)}}();function jt(t,n,r){return r||(r=n,n={}),"function"!=typeof r&&I(7),ot(t,n,[X,nt,function(){return[Gt]}],function(t){return et(Gt(t.data[0],t.data[1]))},4,r)}function Gt(t,n){n||(n={});var r=V();r.p(t);var e=Y(t,n,n.dictionary?6:2,4);return gt(e,n),ft(e,e.length-4,r.d()),e}_e.AsyncZlib=Zt;var $t=function(){function t(t,n){kt.call(this,t,n),this.v=t&&t.dictionary?2:1}return t.prototype.push=function(t,n){if(kt.prototype.e.call(this,t),this.v){if(this.p.length<6&&!n)return;this.p=this.p.subarray(yt(this.p,this.v-1)),this.v=0}n&&(this.p.length<4&&I(6,"invalid zlib data"),this.p=this.p.subarray(0,-4)),kt.prototype.c.call(this,n)},t}();_e.Unzlib=$t;var Lt=function(){return function(t,n){st([W,rt,function(){return[kt,$t]}],this,mt.call(this,t,n),function(t){return new $t(t)},11,0)}}();function Bt(t,n,r){return r||(r=n,n={}),"function"!=typeof r&&I(7),ot(t,n,[W,rt,function(){return[Ht]}],function(t){return et(Ht(t.data[0],it(t.data[1])))},5,r)}function Ht(t,n){return U(t.subarray(yt(t,n&&n.dictionary),-4),{i:2},n&&n.out,n&&n.dictionary)}_e.AsyncUnzlib=Lt;var Nt=function(){function t(t,n){this.o=mt.call(this,t,n)||{},this.G=Ut,this.I=kt,this.Z=$t}return t.prototype.i=function(){var t=this;this.s.ondata=function(n,r){t.ondata(n,r)}},t.prototype.push=function(t,r){if(this.ondata||I(5),this.s)this.s.push(t,r);else{if(this.p&&this.p.length){var e=new n(this.p.length+t.length);e.set(this.p),e.set(t,this.p.length),this.p=e}else this.p=t;(this.p.length>2||r)&&(this.s=31==this.p[0]&&139==this.p[1]&&8==this.p[2]?new this.G(this.o):8!=(15&this.p[0])||this.p[0]>>4>7||(this.p[0]<<8|this.p[1])%31?new this.I(this.o):new this.Z(this.o),this.i(),this.s.push(this.p,r),this.p=null)}},t}();_e.Decompress=Nt;var Pt=function(){function t(t,n){Nt.call(this,t,n),this.queuedSize=0,this.G=Ot,this.I=Mt,this.Z=Lt}return t.prototype.i=function(){var t=this;this.s.ondata=function(n,r,e){t.ondata(n,r,e)},this.s.ondrain=function(n){t.queuedSize-=n,t.ondrain&&t.ondrain(n)}},t.prototype.push=function(t,n){this.queuedSize+=t.length,Nt.prototype.push.call(this,t,n)},t}();function Vt(t,n,r){return r||(r=n,n={}),"function"!=typeof r&&I(7),31==t[0]&&139==t[1]&&8==t[2]?Ft(t,n,r):8!=(15&t[0])||t[0]>>4>7||(t[0]<<8|t[1])%31?St(t,n,r):Bt(t,n,r)}function Yt(t,n){return 31==t[0]&&139==t[1]&&8==t[2]?qt(t,n):8!=(15&t[0])||t[0]>>4>7||(t[0]<<8|t[1])%31?At(t,n):Ht(t,n)}_e.AsyncDecompress=Pt;var Jt=function(t,r,e,i){for(var o in t){var s=t[o],a=r+o,u=i;Array.isArray(s)&&(u=J(i,s[1]),s=s[0]),ArrayBuffer.isView(s)?e[a]=[s,u]:(e[a+="/"]=[new n(0),u],Jt(s,a,e,i))}},Kt="undefined"!=typeof TextEncoder&&new TextEncoder,Qt="undefined"!=typeof TextDecoder&&new TextDecoder,Rt=0;try{Qt.decode(B,{stream:!0}),Rt=1}catch(t){}var Wt=function(t){for(var n="",r=0;;){var e=t[r++],i=(e>127)+(e>223)+(e>239);if(r+i>t.length)return{s:n,r:C(t,r-1)};i?3==i?(e=((15&e)<<18|(63&t[r++])<<12|(63&t[r++])<<6|63&t[r++])-65536,n+=String.fromCharCode(55296|e>>10,56320|1023&e)):n+=String.fromCharCode(1&i?(31&e)<<6|63&t[r++]:(15&e)<<12|(63&t[r++])<<6|63&t[r++]):n+=String.fromCharCode(e)}},Xt=function(){function t(t){this.ondata=t,Rt?this.t=new TextDecoder:this.p=B}return t.prototype.push=function(t,r){if(this.ondata||I(5),r=!!r,this.t)return this.ondata(this.t.decode(t,{stream:!0}),r),void(r&&(this.t.decode().length&&I(8),this.t=null));this.p||I(4);var e=new n(this.p.length+t.length);e.set(this.p),e.set(t,this.p.length);var i=Wt(e),o=i.s,s=i.r;r?(s.length&&I(8),this.p=null):this.p=s,this.ondata(o,r)},t}();_e.DecodeUTF8=Xt;var _t=function(){function t(t){this.ondata=t,this.p=""}return t.prototype.push=function(t,n){if(this.ondata||I(5),this.d&&I(4),(t=this.p+t)&&!n){var r=t.length-(55296==(64512&t.charCodeAt(t.length-1)));this.p=t.slice(r),t=t.slice(0,r)}this.ondata(tn(t),this.d=n||!1)},t}();function tn(t,r){if(r){for(var e=new n(t.length),i=0;i<t.length;++i)e[i]=t.charCodeAt(i);return e}if(Kt)return Kt.encode(t);var o=t.length,s=new n(t.length+(t.length>>1)),a=0,u=function(t){s[a++]=t};for(i=0;i<o;++i){if(a+5>s.length){var h=new n(a+8+(o-i<<1));h.set(s),s=h}var f=t.charCodeAt(i);f<128||r?u(f):f<2048?(u(192|f>>6),u(128|63&f)):f>55295&&f<57344?(u(240|(f=65536+((1023&f)<<10)|1023&t.charCodeAt(++i))>>18),u(128|f>>12&63),u(128|f>>6&63),u(128|63&f)):(u(224|f>>12),u(128|f>>6&63),u(128|63&f))}return C(s,0,a)}function nn(t,n){if(n){for(var r="",e=0;e<t.length;e+=16384)r+=String.fromCharCode.apply(null,t.subarray(e,e+16384));return r}if(Qt)return Qt.decode(t);var i=Wt(t),o=i.s;return(r=i.r).length&&I(8),o}_e.EncodeUTF8=_t;var rn=function(t){return 1==t?3:t<6?2:9==t?1:0},en=function(t,n){return n+30+at(t,n+26)+at(t,n+28)},on=function(t,n,r){return n?nn(t):r?r(t):nn(t,!0)},sn=function(t){return new Date(1980+(t>>25),(t>>21&15)-1,t>>16&31,t>>11&31,t>>5&63,(31&t)<<1)},an=function(t,n,r){var e=at(t,n+28),i=at(t,n+30),o=on(t.subarray(n+46,n+46+e),2048&at(t,n+8),r),s=n+46+e,a=un(t,s,i,ut(t,n+20),ut(t,n+24),ut(t,n+42)),u=a[0],h=a[1],f=a[2];return[at(t,n+10),sn(ut(t,n+12)),u,h,o,s+i+at(t,n+32),ut(t,n+38),f]},un=function(t,n,r,e,i,o){var s=4294967295==e,a=4294967295==i,u=4294967295==o,h=n+r;if(s+a+u)for(;n+4<h;n+=4+at(t,n+2))if(1==at(t,n))return[s?ht(t,n+4+8*a):e,a?ht(t,n+4):i,u?ht(t,n+4+8*(a+s)):o,1];return[e,i,o,0]},hn=function(t){var n=0;if(t)for(var r in t)n+=t[r].length+4;return n>65535&&I(9),n},fn=function(t,n,r){return Math.max(t,n,r)>4294967295?r<0?20:28:0},cn=function(t,r,e,i,o,s,a,u){var h=i.length,f=u&&u.length,c=e.extra,l=e.size;c&&c[1]&&I(9),ft(t,r,a>=0?33639248:67324752),r+=4,a>=0&&(t[r++]=20,t[r++]=e.os),t[r]=20,r+=2,t[r++]=e.flag<<1|(s<0&&8),t[r++]=o&&8,t[r++]=e.compression,t[r++]=e.compression>>8;var p=new Date(null==e.mtime?Date.now():e.mtime),v=p.getFullYear()-1980;if((v<0||v>119)&&I(10),ft(t,r,v<<25|p.getMonth()+1<<21|p.getDate()<<16|p.getHours()<<11|p.getMinutes()<<5|p.getSeconds()>>1),r+=4,s>=0){var d=fn(l,s,a);if(d){var g=new n(d-4);c=J(c||{},{1:g}),ct(g,0,l),ct(g,8,s),a>=0&&(ct(g,16,a),a=4294967295),l=s=4294967295}ft(t,r,e.crc),ft(t,r+4,s),ft(t,r+8,l)}for(var y in ft(t,r+12,h),ft(t,r+14,hn(c)),r+=16,a>=0&&(ft(t,r,f),ft(t,r+6,e.attrs),ft(t,r+10,a),r+=14),t.set(i,r),r+=h,c){var m=c[y],b=m.length;ft(t,r,+y),ft(t,r+2,b),t.set(m,r+4),r+=4+b}return f&&(t.set(u,r),r+=f),r},ln=function(t,n){return t>65535||n>4294967295?98:22},pn=function(t,n,r,e,i,o){(e>65535||o>4294967295)&&(ft(t,n,101075792),t[n+4]=44,t[n+12]=t[n+14]=45,ct(t,n+24,e),ct(t,n+32,e),ct(t,n+40,i),ct(t,n+48,o),ft(t,n+56,117853008),ct(t,n+64,n+r),t[n+72]=1,e=65535,i=o=4294967295,n+=76),ft(t,n,101010256),ft(t,n+8,e),ft(t,n+10,e),ft(t,n+12,i),ft(t,n+16,o)},vn=function(){function t(t){this.filename=t,this.c=P(),this.size=0,this.compression=0}return t.prototype.process=function(t,n){this.ondata(null,t,n)},t.prototype.push=function(t,n){this.ondata||I(5),this.c.p(t),this.size+=t.length,n&&(this.crc=this.c.d()),this.process(t,n||!1)},t}();_e.ZipPassThrough=vn;var dn=function(){function t(t,n){var r=this;n||(n={}),vn.call(this,t),this.d=new bt(n,function(t,n){r.ondata(null,t,n)}),this.compression=8,this.flag=rn(n.level)}return t.prototype.process=function(t,n){try{this.d.push(t,n)}catch(t){this.ondata(t,null,null)}},t.prototype.push=function(t,n){vn.prototype.push.call(this,t,n)},t}();_e.ZipDeflate=dn;var gn=function(){function t(t,n){var r=this;n||(n={}),vn.call(this,t),this.d=new wt(n,function(t,n,e){r.ondata(t,n,e)}),this.compression=8,this.flag=rn(n.level),this.terminate=this.d.terminate}return t.prototype.process=function(t,n){this.d.push(t,n)},t.prototype.push=function(t,n){vn.prototype.push.call(this,t,n)},t}();_e.AsyncZipDeflate=gn;var yn=function(){function t(t){this.ondata=t,this.u=[],this.d=1}return t.prototype.add=function(t){var r=this;this.ondata||I(5);try{2&this.d&&I(4+8*(1&this.d));var e=tn(t.filename),i=e.length,o=t.comment,s=o&&tn(o),a=s?s.length:0,u=i!=t.filename.length||s&&o.length!=a,h=i+hn(t.extra)+30;i>65535&&I(11),a>65535&&I(15);var f=new n(h);cn(f,0,t,e,u,-1,-1);var c=[f],l=function(){for(var t=0,n=c;t<n.length;t++)r.ondata(null,n[t],!1);c=[]},p=this.d;this.d=0;var v=this.u.length,d=J(t,{f:e,u:u,o:s,t:function(){t.terminate&&t.terminate()},r:function(){if(l(),p){var t=r.u[v+1];t?Mn(t.r):r.d=1}p=1}}),g=0;t.ondata=function(e,i,o){if(e)r.ondata(e,i,o),r.terminate();else if(g+=i.length,c.push(i),o){var s=Math.max(g,t.size)>4294967295,a=new n(s?24:16);ft(a,0,134695760),ft(a,4,t.crc),ct(a,8,g),ct(a,s?16:12,t.size),c.push(a),d.c=g,d.b=h+g+a.length,d.crc=t.crc,d.size=t.size,p&&d.r(),p=1}else p&&l()},this.u.push(d)}catch(t){this.ondata(t,null,null)}},t.prototype.end=function(){var t=this;2&this.d?this.ondata(I(4+8*(1&this.d),0,1),null,null):(this.d?this.e():this.u.push({r:function(){1&t.d&&(t.u.splice(-1,1),t.e())},t:function(){}}),this.d=3)},t.prototype.e=function(){for(var t=0,r=0,e=0,i=0,o=0,s=this.u;o<s.length;o++)e+=46+(f=s[o]).f.length+hn(f.extra)+fn(f.size,f.c,i)+(f.o?f.o.length:0),i+=f.b;for(var a=new n(e+ln(this.u.length,i)),u=0,h=this.u;u<h.length;u++){var f;t=cn(a,t,f=h[u],f.f,f.u,f.c,r,f.o),r+=f.b}pn(a,t,i,this.u.length,e,r),this.ondata(null,a,!0),this.d=2},t.prototype.terminate=function(){for(var t=0,n=this.u;t<n.length;t++)n[t].t();this.d=2},t}();function mn(t,r,e){e||(e=r,r={}),"function"!=typeof e&&I(7);var i=Object.create(null);Jt(t,"",i,r);var o=Object.keys(i),s=o.length,a=0,u=0,h=s,f=Array(s),c=[],l=function(){for(var t=0;t<c.length;++t)c[t]()},p=function(t,n){Mn(function(){e(t,n)})};Mn(function(){p=e});var v=function(){for(var t=new n(u+ln(h,a)),r=a,e=u-a,i=0;i<h;++i){var o=f[i];try{t.set(o.c,cn(t,o.o,o,o.f,o.u,o.c.length,-1)),a=cn(t,a,o,o.f,o.u,o.c.length,o.o,o.m)}catch(t){return p(t,null)}}pn(t,a,0,f.length,e,r),p(null,t)};s||v();for(var d,g=function(t){var n=o[t],r=i[n],e=r[0],g=r[1],y=P(),m=e.length;y.p(e);var b,w=tn(n),x=w.length,z=g.comment,k=z&&tn(z),M=k?k.length:0,S=0==g.level?0:8,A=function(r,e){if(r)t=h,l(),p(r,null);else{var i=e.length;f[t]=J(g,{size:m,crc:y.d(),c:e,f:w,m:k,u:x!=n.length||k&&z.length!=M,o:a,compression:S});var o=30+x+b+fn(m,i,-1)+i;u+=o+46+x+b+fn(m,i,a)+M,a+=o,--s||v()}};try{b=hn(g.extra),x>65535&&I(11),M>65535&&I(15),S?m<16e4?Mn(function(){try{A(null,zt(e,g))}catch(t){A(t,null)}}):c.push(xt(e,g,A)):A(null,e)}catch(t){A(t,null)}d=t},y=0;y<h;++y)g(y),y=d;return l}function bn(t,r){r||(r={});var e=Object.create(null),i=[];Jt(t,"",e,r);var o=0,s=0;for(var a in e){var u=e[a],h=u[0],f=u[1],c=0==f.level?0:8,l=(S=tn(a)).length,p=f.comment,v=p&&tn(p),d=v?v.length:0,g=hn(f.extra);l>65535&&I(11),d>65535&&I(15);var y=c?zt(h,f):h,m=y.length,b=P();b.p(h),i.push(J(f,{size:h.length,crc:b.d(),c:y,f:S,m:v,u:l!=a.length||v&&p.length!=d,o:o,compression:c}));var w=30+l+g+fn(h.length,m,-1)+m;s+=w+46+l+g+fn(h.length,m,o)+d,o+=w}for(var x=new n(s+ln(i.length,o)),z=o,k=s-o,M=0;M<i.length;++M){var S;x.set((S=i[M]).c,cn(x,S.o,S,S.f,S.u,S.c.length,-1)),o=cn(x,o,S,S.f,S.u,S.c.length,S.o,S.m)}return pn(x,o,0,i.length,k,z),x}_e.Zip=yn;var wn=function(){function t(){}return t.prototype.push=function(t,n){this.ondata(null,t,n)},t.compression=0,t}();_e.UnzipPassThrough=wn;var xn=function(){function t(){var t=this;this.i=new kt(function(n,r){t.ondata(null,n,r)})}return t.prototype.push=function(t,n){try{this.i.push(t,n)}catch(t){this.ondata(t,null,null)}},t.compression=8,t}();_e.UnzipInflate=xn;var zn=function(){function t(t,n){var r=this;n<32e4?this.i=new kt(function(t,n){r.ondata(null,t,n)}):(this.i=new Mt(function(t,n,e){r.ondata(t,n,e)}),this.terminate=this.i.terminate)}return t.prototype.push=function(t,n){this.i.terminate&&(t=C(t,0));try{this.i.push(t,n)}catch(t){this.ondata(t,null,null)}},t.compression=8,t}();_e.AsyncUnzipInflate=zn;var kn=function(){function t(t){this.onfile=t,this.k=[[]],this.o={0:wn},this.c=0,this.p=B}return t.prototype.push=function(t,r){var e=this;for(this.onfile||I(5),this.p||I(4);;)if(this.c>0){var i=Math.min(this.c,t.length),o=t.subarray(0,i);if(this.c-=i,this.d?this.d.push(o,!this.c):this.k[0].push(o),!(t=t.subarray(i)).length)break}else{var s=0,a=0,u=void 0,h=void 0;this.p.length?t.length?((h=new n(this.p.length+t.length)).set(this.p),h.set(t,this.p.length)):h=this.p:h=t;for(var f=h.length,c=this.c,l=c&&this.d,p=function(){var t=ut(h,a);if(67324752==t){s=1,u=a,v.d=null,v.c=0;var n=at(h,a+6),r=at(h,a+8),i=2048&n,o=8&n,l=at(h,a+26),p=at(h,a+28);if(f>a+30+l+p){var d=[];v.k[1]=v.k[0],v.k[0]=d,s=2;var g,y=sn(ut(h,a+10)),m=ut(h,a+18),b=ut(h,a+22),w=on(h.subarray(a+30,a+=30+l),i,v.filenameDecoder),x=un(h,a,p,m,b,0),z=x[0],k=x[1];o&&(z=-1-x[3]),a+=p,v.c=z;var M={name:w,compression:r,mtime:y,start:function(){if(M.ondata||I(5),z){var t=e.o[r];t||M.ondata(I(14,"unknown compression type "+r,1),null,null),(g=z<0?new t(w):new t(w,z,k)).ondata=function(t,n,r){M.ondata(t,n,r)};for(var n=0,i=d;n<i.length;n++)g.push(i[n],!1);e.k[0]==d&&e.c?e.d=g:g.push(B,!0)}else M.ondata(null,B,!0)},terminate:function(){g&&g.terminate&&g.terminate()}};z>=0&&(M.size=z,M.originalSize=k),v.onfile(M)}return"break"}if(c){if(134695760==t)return u=a+=12+(-2==c&&8),s=3,v.c=0,"break";if(33639248==t)return u=a,s=3,v.c=0,"break"}},v=this;a<f-4&&"break"!==p();++a);if(this.p=B,c<0){var d=h.subarray(0,s?u-12-(-2==c&&8)-(134695760==ut(h,u-16)&&4):a);l?l.push(d,!!s):this.k[+(2==s)].push(d)}if(t=h.subarray(a),s<2){this.p=t;break}}r&&(this.c&&I(13),this.p=null)},t.prototype.register=function(t){this.o[t.compression]=t},t}();_e.Unzip=kn;var Mn="function"==typeof queueMicrotask?queueMicrotask:"function"==typeof setTimeout?setTimeout:function(t){t()};function Sn(t,r,e){e||(e=r,r={}),"function"!=typeof e&&I(7);var i=[],o=function(){for(var t=0;t<i.length;++t)i[t]()},s=Object.create(null),a=function(t,n){Mn(function(){e(t,n)})};Mn(function(){a=e});for(var u=t.length,h=u-22;101010256!=ut(t,h);--h)if(h<0||u-h>65558)return a(I(13,0,1),null),o;var f=at(t,h+8),c=ut(t,h+16);if(117853008==ut(t,h-20)){var l=ht(t,h-12);101075792==ut(t,l)&&(f=ut(t,l+32),c=ht(t,l+48))}if(f)for(var p,v=f,d=r&&r.filter,g=r&&r.filenameDecoder,y=function(r){var e,h=function(t,n){t?(r=v,o(),a(t,null)):(n&&(s[e]=n),--f||a(null,s))};try{var l=an(t,c,g),y=l[0],m=l[1],b=l[2],w=l[3],x=l[4],z=l[5],k=l[6],M=en(t,l[7]);e=x,((c=z)>u||M+b>u||8==y&&w>1032*b)&&I(13),!d||d({name:e,compression:y,mtime:m,attrs:k,size:b,originalSize:w})?y?8==y?w<524288||b>.8*w?Mn(function(){try{h(null,At(t.subarray(M,M+b),{out:new n(w)}))}catch(t){h(t,null)}}):i.push(St(C(t,M,M+b),{size:w,consume:!0},h)):I(14,"unknown compression type "+y):h(null,C(t,M,M+b)):h(null,null)}catch(t){h(t,null)}p=r},m=0;m<v;++m)y(m),m=p;else a(null,s);return o}function An(t,r){for(var e=Object.create(null),i=t.length,o=i-22;101010256!=ut(t,o);--o)(o<0||i-o>65558)&&I(13);var s=at(t,o+8),a=ut(t,o+16);if(117853008==ut(t,o-20)){var u=ht(t,o-12);101075792==ut(t,u)&&(s=ut(t,u+32),a=ht(t,u+48))}if(!s)return e;for(var h=r&&r.filter,f=r&&r.filenameDecoder,c=0;c<s;++c){var l=an(t,a,f),p=l[0],v=l[1],d=l[2],g=l[3],y=l[4],m=l[5],b=l[6],w=en(t,l[7]);((a=m)>i||w+d>i||8==p&&g>1032*d)&&I(13),h&&!h({name:y,compression:p,mtime:v,attrs:b,size:d,originalSize:g})||(p?8==p?e[y]=At(t.subarray(w,w+d),{out:new n(g)}):I(14,"unknown compression type "+p):e[y]=C(t,w,w+d))}return e}return _e});
+})();
+</script>
+<script>
+"use strict";
+/* ================= utils ================= */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const uid = () => Math.random().toString(36).slice(2, 9);
+const clone = o => JSON.parse(JSON.stringify(o));
+function toast(msg, ms = 2200) { const t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove('on'), ms); }
+function getPath(o, p) { return p.split('.').reduce((a, k) => a == null ? a : a[k], o); }
+function setPath(o, p, v) { const ks = p.split('.'); const last = ks.pop(); const t = ks.reduce((a, k) => (a[k] ??= {}), o); t[last] = v; }
+function lsGet(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch { return d; } }
+function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch { toast('تعذّر الحفظ: مساحة التخزين ممتلئة'); } }
+function deepMerge(base, over) { for (const k in over) { if (over[k] && typeof over[k] === 'object' && !Array.isArray(over[k]) && base[k] && typeof base[k] === 'object' && !Array.isArray(base[k])) deepMerge(base[k], over[k]); else base[k] = over[k]; } return base; }
+function escapeHtml(s) { return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+
+/* ================= storage (IndexedDB) ================= */
+const DB = (() => {
+  let p;
+  const open = () => p ??= new Promise((res, rej) => {
+    const r = indexedDB.open('photobooth', 1);
+    r.onupgradeneeded = () => { const d = r.result; d.createObjectStore('assets'); const ph = d.createObjectStore('photos', { keyPath: 'id', autoIncrement: true }); ph.createIndex('ev', 'eventId'); };
+    r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+  });
+  const tx = async (store, mode, fn) => { const d = await open(); return new Promise((res, rej) => { const t = d.transaction(store, mode); const s = t.objectStore(store); const out = fn(s); t.oncomplete = () => res(out && 'result' in out ? out.result : out); t.onerror = () => rej(t.error); }); };
+  return {
+    getAsset: k => tx('assets', 'readonly', s => s.get(k)),
+    putAsset: (k, v) => tx('assets', 'readwrite', s => s.put(v, k)),
+    delAsset: k => tx('assets', 'readwrite', s => s.delete(k)),
+    addPhoto: rec => tx('photos', 'readwrite', s => s.add(rec)),
+    putPhoto: rec => tx('photos', 'readwrite', s => s.put(rec)),
+    getPhoto: id => tx('photos', 'readonly', s => s.get(id)),
+    delPhoto: id => tx('photos', 'readwrite', s => s.delete(id)),
+    photos: eventId => tx('photos', 'readonly', s => s.index('ev').getAll(eventId)),
+    clearPhotos: async eventId => { const all = await DB.photos(eventId); await tx('photos', 'readwrite', s => { all.forEach(p => s.delete(p.id)); }); },
+  };
+})();
+
+/* ================= ready-made themes ================= */
+const PRESETS = [
+  { preset: 'gold', name: 'ذهبي فاخر', primary: '#c9a96e', bg: '#14110f', ink: '#ffffff', welcome: 'ابتسموا… لحظاتكم تستحق', font: 'Amiri', style: 'elegant' },
+  { preset: 'royal', name: 'أبيض ملكي', primary: '#b08d4a', bg: '#fbf8f2', ink: '#2b2419', welcome: 'أهلاً بكم في ليلة العمر', font: 'Amiri', style: 'elegant' },
+  { preset: 'blush', name: 'وردي ناعم', primary: '#c98b8b', bg: '#f7e6e4', ink: '#4a2f2f', welcome: 'شاركونا الفرحة بصورة', font: 'Tajawal', style: 'classic' },
+  { preset: 'emerald', name: 'زمردي', primary: '#d4b26a', bg: '#0f2e25', ink: '#f4efe4', welcome: 'حيّاكم الله', font: 'Reem Kufi', style: 'elegant' },
+  { preset: 'navy', name: 'كحلي ليلي', primary: '#c0c7d6', bg: '#0f1b33', ink: '#ffffff', welcome: 'ابتسموا للكاميرا', font: 'Tajawal', style: 'classic' },
+  { preset: 'burgundy', name: 'عنابي', primary: '#e3c08d', bg: '#4a1420', ink: '#ffffff', welcome: 'لحظة تبقى للذكرى', font: 'Amiri', style: 'elegant' },
+  { preset: 'beige', name: 'بيج عصري', primary: '#8a6a4a', bg: '#e9dfd1', ink: '#3a2c1f', welcome: 'صورة للذكرى', font: 'Tajawal', style: 'minimal' },
+  { preset: 'polaroid', name: 'بولارويد', primary: '#222222', bg: '#ffffff', ink: '#222222', welcome: 'قف… ابتسم… 📸', font: 'Tajawal', style: 'polaroid' },
+  { preset: 'party', name: 'حفلة ملونة', primary: '#ffcc33', bg: '#2a1250', ink: '#ffffff', welcome: 'يلا نصوّر! 🎉', font: 'Reem Kufi', style: 'classic' },
+];
+const presetTheme = p => Object.assign({ id: 'pre-' + p.preset, guest: false }, clone(p));
+
+/* ================= settings ================= */
+const DEFAULTS = () => {
+  const p1 = { id: uid(), name: 'رقمية', photos: 50, prints: 0, price: 0 };
+  const p2 = { id: uid(), name: 'فضية', photos: 100, prints: 25, price: 10 };
+  const p3 = { id: uid(), name: 'ذهبية', photos: 200, prints: 50, price: 18 };
+  const themes = PRESETS.map(presetTheme); themes[0].guest = true;
+  return {
+    pin: '1234',
+    event: { name: 'زواج النور من النور', sub: '', date: '', client: '' },
+    packages: [p1, p2, p3], activePackage: p2.id,
+    billing: { currency: 'د.ب', extraPhotos10: 2, extraPrints10: 4 },
+    themes, activeTheme: themes[0].id,
+    modes: { single: true, strip: true },
+    camera: { deviceId: '', res: '1080', mirror: true, countdown: 3, stripGap: 2 },
+    output: { orientation: 'portrait' },
+    behavior: { allowDelete: true, deleteRefund: true, sound: true, showLeft: true, reviewTimeout: 45 },
+    limits: { afterEnd: 'stop', endQr: true, endPrint: false, printsOver: false },
+    print: { enabled: true, paper: '4x6', stripCopies: 2 },
+    share: { qr: true, pageUrl: '' },
+    storage: 'own',
+    server: { url: '', key: '' },
+    cloud: { name: '', preset: '' },
+    kiosk: { fullscreen: true, wake: true },
+  };
+};
+function loadSettings() {
+  const stored = lsGet('pb.settings', {});
+  const s = deepMerge(DEFAULTS(), stored);
+  if (stored.themes) { for (const p of PRESETS) if (!s.themes.some(t => t.preset === p.preset)) s.themes.push(presetTheme(p)); }
+  if (!s.themes.some(t => t.guest)) s.themes[0].guest = true;
+  if (!s.themes.some(t => t.id === s.activeTheme)) s.activeTheme = s.themes[0].id;
+  if (!s.share.pageUrl && /^https?:/.test(location.protocol)) s.share.pageUrl = new URL('p.html', location.href).href;
+  // when the booth runs from the owner's own hosting, its api.php sits next to it
+  if (!s.server.url && location.protocol === 'https:' && !/\.github\.io$/.test(location.hostname)) s.server.url = new URL('api.php', location.href).href;
+  return s;
+}
+let S = loadSettings();
+let EV = lsGet('pb.event', null) || { id: uid(), startedAt: Date.now(), taken: 0, printed: 0, extraPhotos: 0, extraPrints: 0, cloudFails: [] };
+EV.cloudFails ??= [];
+const save = () => lsSet('pb.settings', S);
+const saveEv = () => lsSet('pb.event', EV);
+save(); saveEv();
+const themeById = id => S.themes.find(t => t.id === id);
+const theme = () => themeById(S.activeTheme) || S.themes[0];
+const guestThemes = () => S.themes.filter(t => t.guest);
+const pkg = () => S.packages.find(p => p.id === S.activePackage) || S.packages[0];
+const photoLimit = () => (pkg()?.photos || 0) + EV.extraPhotos;
+const printLimit = () => (pkg()?.prints || 0) + EV.extraPrints;
+const photosLeft = () => Math.max(0, photoLimit() - EV.taken);
+const printsLeft = () => Math.max(0, printLimit() - EV.printed);
+const overtime = () => photosLeft() <= 0;
+const cloudReady = () => S.storage === 'cloudinary' ? !!(S.cloud.name && S.cloud.preset) : !!(/^https:\/\//.test(S.server.url) && S.server.key);
+const eventTag = () => 'ev_' + EV.id;
+/* folder name on the own server: date + event id, e.g. 2026-12-09_ab12cd3 */
+const eventFolder = () => new Date(EV.startedAt).toISOString().slice(0, 10) + '_' + EV.id;
+/* qr/print rules are judged for the photo being reviewed: was it taken after the package ran out? */
+function qrAllowed(p = pending) { return S.share.qr && cloudReady() && (!(p ? p.overtime : overtime()) || S.limits.endQr); }
+function printAllowed(p = pending) {
+  if (!S.print.enabled) return false;
+  if (p ? p.overtime : overtime()) return !!S.limits.endPrint;
+  return printsLeft() > 0 || !!S.limits.printsOver;
+}
+
+/* ================= theme assets ================= */
+const IMG = {};
+const ASSET_KINDS = [
+  { k: 'frameSingleP', title: 'إطار الصورة — عمودي', size: [1200, 1800], tpl: 'singleP' },
+  { k: 'frameSingleL', title: 'إطار الصورة — أفقي', size: [1800, 1200], tpl: 'singleL' },
+  { k: 'frameStrip', title: 'إطار الشريط (4 لقطات)', size: [600, 1800], tpl: 'strip' },
+  { k: 'logo', title: 'الشعار (يظهر على الصور وشاشة البداية)', size: null },
+  { k: 'bg', title: 'خلفية شاشة البداية', size: null },
+];
+function blobToImg(blob) { return new Promise((res, rej) => { const u = URL.createObjectURL(blob); const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = u; }); }
+async function loadThemeAssets(th) {
+  for (const a of ASSET_KINDS) {
+    const key = th.id + ':' + a.k;
+    if (IMG[key] !== undefined) continue;
+    const b = await DB.getAsset(key).catch(() => null);
+    IMG[key] = b ? await blobToImg(b).catch(() => null) : null;
+  }
+}
+const asset = (k, th) => IMG[th.id + ':' + k] || null;
+async function loadFonts() { if (!document.fonts) return; await Promise.all(["700 40px 'Tajawal'", "800 40px 'Tajawal'", "400 40px 'Tajawal'", "700 40px 'Amiri'", "400 40px 'Amiri'", "700 40px 'Reem Kufi'", "500 40px 'Reem Kufi'"].map(f => document.fonts.load(f, 'أب').catch(() => {}))); }
+
+/* ================= layout & compose ================= */
+const OUT = {
+  portrait: { w: 1200, h: 1800 }, landscape: { w: 1800, h: 1200 },
+  strip: { w: 600, h: 1800, slot: { x: 40, y: 40, w: 520, h: 340, gap: 30 } },
+};
+const singleSize = () => OUT[S.output.orientation] || OUT.portrait;
+const singleFrameKey = () => S.output.orientation === 'landscape' ? 'frameSingleL' : 'frameSingleP';
+function singleRect(th) {
+  const { w, h } = singleSize(); const land = w > h;
+  if (asset(singleFrameKey(), th) || th.style === 'minimal' || th.style === 'none') return { x: 0, y: 0, w, h };
+  const m = Math.round(w * (th.style === 'elegant' ? 0.07 : 0.045));
+  const band = Math.round(h * (land ? 0.2 : 0.17));
+  return { x: m, y: m, w: w - m * 2, h: h - m - band };
+}
+function stripSlot(i) { const s = OUT.strip.slot; return { x: s.x, y: s.y + i * (s.h + s.gap), w: s.w, h: s.h }; }
+function drawCover(ctx, src, r, mirror) {
+  const sw = src.videoWidth || src.naturalWidth || src.width, sh = src.videoHeight || src.naturalHeight || src.height;
+  const s = Math.max(r.w / sw, r.h / sh); const cw = r.w / s, ch = r.h / s;
+  const cx = (sw - cw) / 2, cy = (sh - ch) / 2;
+  ctx.save(); ctx.beginPath(); ctx.rect(r.x, r.y, r.w, r.h); ctx.clip();
+  if (mirror) { ctx.translate(r.x * 2 + r.w, 0); ctx.scale(-1, 1); }
+  ctx.drawImage(src, cx, cy, cw, ch, r.x, r.y, r.w, r.h); ctx.restore();
+}
+const fontFam = th => `'${th.font}', 'Tajawal', sans-serif`;
+function drawText(ctx, txt, x, y, size, color, weight, th, maxW) {
+  if (!txt) return;
+  ctx.save(); ctx.fillStyle = color; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.direction = 'rtl';
+  let s = size; ctx.font = `${weight} ${s}px ${fontFam(th)}`;
+  if (maxW) while (ctx.measureText(txt).width > maxW && s > 10) { s -= 2; ctx.font = `${weight} ${s}px ${fontFam(th)}`; }
+  ctx.fillText(txt, x, y); ctx.restore();
+}
+function divider(ctx, cx, y, w, color, k) {
+  ctx.save(); ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = 2 * k;
+  ctx.beginPath(); ctx.moveTo(cx - w / 2, y); ctx.lineTo(cx - 14 * k, y); ctx.moveTo(cx + 14 * k, y); ctx.lineTo(cx + w / 2, y); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(cx, y - 8 * k); ctx.lineTo(cx + 8 * k, y); ctx.lineTo(cx, y + 8 * k); ctx.lineTo(cx - 8 * k, y); ctx.closePath(); ctx.fill(); ctx.restore();
+}
+function footer(ctx, area, th, k = 1) {
+  const logo = asset('logo', th); const cx = area.x + area.w / 2;
+  const { sub, name, date } = S.event; const ink = th.style === 'polaroid' ? '#222' : th.ink;
+  if (logo) {
+    const lh = area.h * 0.5, lw = Math.min(area.w * 0.6, lh * logo.naturalWidth / logo.naturalHeight);
+    const realH = lw * logo.naturalHeight / logo.naturalWidth;
+    ctx.drawImage(logo, cx - lw / 2, area.y + area.h * 0.42 - realH / 2, lw, realH);
+    drawText(ctx, [name, date].filter(Boolean).join('  •  '), cx, area.y + area.h * 0.84, 34 * k, ink, 500, th, area.w * 0.9);
+    return;
+  }
+  const lines = [];
+  if (sub) lines.push({ t: sub, s: 40, c: th.primary, w: 500 });
+  lines.push({ t: name, s: 72, c: ink, w: 700 });
+  if (th.style === 'elegant') lines.push({ div: true, s: 26 });
+  if (date) lines.push({ t: date, s: 34, c: ink, w: 400 });
+  const total = lines.reduce((a, l) => a + l.s * 1.35, 0) * k;
+  let y = area.y + (area.h - total) / 2;
+  for (const l of lines) {
+    const hh = l.s * 1.35 * k;
+    if (l.div) divider(ctx, cx, y + hh / 2, area.w * 0.32, th.primary, k);
+    else drawText(ctx, l.t, cx, y + hh / 2, l.s * k, l.c, l.w, th, area.w * 0.88);
+    y += hh;
+  }
+}
+function corner(ctx, x, y, sx, sy, len, color, k) {
+  ctx.save(); ctx.translate(x, y); ctx.scale(sx, sy); ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = 3 * k;
+  ctx.beginPath(); ctx.moveTo(0, len); ctx.lineTo(0, 0); ctx.lineTo(len, 0); ctx.stroke();
+  ctx.lineWidth = 1.5 * k; ctx.beginPath(); ctx.moveTo(10 * k, len * .7); ctx.lineTo(10 * k, 10 * k); ctx.lineTo(len * .7, 10 * k); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(0, -9 * k); ctx.lineTo(9 * k, 0); ctx.lineTo(0, 9 * k); ctx.lineTo(-9 * k, 0); ctx.closePath(); ctx.fill();
+  ctx.restore();
+}
+function decorate(ctx, r, th, k) {
+  if (th.style === 'classic') { ctx.strokeStyle = th.primary; ctx.lineWidth = 3 * k; ctx.strokeRect(r.x - 10 * k, r.y - 10 * k, r.w + 20 * k, r.h + 20 * k); }
+  if (th.style === 'elegant') {
+    const g1 = 14 * k, g2 = 26 * k;
+    ctx.strokeStyle = th.primary; ctx.lineWidth = 2.5 * k; ctx.strokeRect(r.x - g1, r.y - g1, r.w + g1 * 2, r.h + g1 * 2);
+    ctx.lineWidth = 1 * k; ctx.strokeRect(r.x - g2, r.y - g2, r.w + g2 * 2, r.h + g2 * 2);
+    const L = 70 * k, o = g2 + 4 * k;
+    corner(ctx, r.x - o, r.y - o, 1, 1, L, th.primary, k); corner(ctx, r.x + r.w + o, r.y - o, -1, 1, L, th.primary, k);
+    corner(ctx, r.x - o, r.y + r.h + o, 1, -1, L, th.primary, k); corner(ctx, r.x + r.w + o, r.y + r.h + o, -1, -1, L, th.primary, k);
+  }
+}
+function composeSingle(src, mirror, th) {
+  const { w, h } = singleSize(); const c = document.createElement('canvas'); c.width = w; c.height = h; const ctx = c.getContext('2d');
+  const frame = asset(singleFrameKey(), th); const r = singleRect(th); const k = Math.min(w, h) / 1200;
+  ctx.fillStyle = th.style === 'polaroid' ? '#ffffff' : th.bg; ctx.fillRect(0, 0, w, h);
+  drawCover(ctx, src, r, mirror);
+  if (frame) { ctx.drawImage(frame, 0, 0, w, h); return c; }
+  if (th.style === 'minimal') {
+    const g = ctx.createLinearGradient(0, h * 0.68, 0, h); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,.78)');
+    ctx.fillStyle = g; ctx.fillRect(0, h * 0.68, w, h * 0.32);
+    footer(ctx, { x: 0, y: h * 0.8, w, h: h * 0.18 }, Object.assign({}, th, { ink: '#fff', primary: '#fff' }), k * 0.85);
+  } else if (th.style !== 'none') {
+    decorate(ctx, r, th, k);
+    const top = r.y + r.h + (th.style === 'elegant' ? 30 * k : 10 * k);
+    footer(ctx, { x: 0, y: top, w, h: h - top }, th, k);
+  }
+  return c;
+}
+function composeStrip(shots, mirror, th) {
+  const { w, h } = OUT.strip; const c = document.createElement('canvas'); c.width = w; c.height = h; const ctx = c.getContext('2d');
+  const frame = asset('frameStrip', th);
+  ctx.fillStyle = th.style === 'polaroid' ? '#ffffff' : th.bg; ctx.fillRect(0, 0, w, h);
+  shots.forEach((s, i) => drawCover(ctx, s, stripSlot(i), mirror));
+  if (frame) { ctx.drawImage(frame, 0, 0, w, h); return c; }
+  if (th.style === 'classic' || th.style === 'elegant') shots.forEach((_, i) => { const r = stripSlot(i); ctx.strokeStyle = th.primary; ctx.lineWidth = 2; ctx.strokeRect(r.x - 6, r.y - 6, r.w + 12, r.h + 12); });
+  const last = stripSlot(3); const fy = last.y + last.h + 10;
+  footer(ctx, { x: 0, y: fy, w, h: h - fy }, th, 0.72);
+  return c;
+}
+function printSheetFor(canvas, mode) {
+  if (mode !== 'strip') return canvas;
+  const copies = +S.print.stripCopies || 2; const c = document.createElement('canvas'); c.width = 1200; c.height = 1800; const ctx = c.getContext('2d');
+  ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, 1200, 1800);
+  if (copies === 2) { ctx.drawImage(canvas, 0, 0, 600, 1800); ctx.drawImage(canvas, 600, 0, 600, 1800); ctx.fillStyle = '#ccc'; ctx.fillRect(599, 0, 2, 20); ctx.fillRect(599, 1780, 2, 20); }
+  else ctx.drawImage(canvas, 300, 0, 600, 1800);
+  return c;
+}
+const toBlob = (c, type = 'image/jpeg', q = .92) => new Promise(r => c.toBlob(r, type, q));
+function scaleCanvas(src, k) { const c = document.createElement('canvas'); c.width = Math.round(src.width * k); c.height = Math.round(src.height * k); const x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(src, 0, 0, c.width, c.height); return c; }
+function samplePhoto(w, h, seed = 0) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d');
+  const g = x.createLinearGradient(0, 0, w, h); const hue = (seed * 70 + 20) % 360; g.addColorStop(0, `hsl(${hue},30%,58%)`); g.addColorStop(1, `hsl(${hue + 40},25%,32%)`);
+  x.fillStyle = g; x.fillRect(0, 0, w, h); x.fillStyle = 'rgba(255,255,255,.55)';
+  const p = (cx, s) => { x.beginPath(); x.arc(cx, h * .42, s * .45, 0, 7); x.fill(); x.beginPath(); x.ellipse(cx, h * .95, s, s * .9, 0, 0, 7); x.fill(); };
+  p(w * .38, h * .22); p(w * .62, h * .2); return c;
+}
+const thumbCache = {};
+async function themeThumb(th) {
+  await loadThemeAssets(th);
+  const key = [th.primary, th.bg, th.ink, th.font, th.style, S.output.orientation, S.event.name, S.event.sub, S.event.date, !!asset(singleFrameKey(), th), !!asset('logo', th)].join('|');
+  if (thumbCache[th.id]?.key === key) return thumbCache[th.id].url;
+  const c = scaleCanvas(composeSingle(samplePhoto(900, 700, th.name.length), false, th), 0.25);
+  const url = c.toDataURL('image/jpeg', .8); thumbCache[th.id] = { key, url }; return url;
+}
+
+/* ================= QR ================= */
+function qrSvg(text) {
+  try { const q = window.qrcode(0, 'M'); q.addData(text); q.make(); return q.createSvgTag({ cellSize: 4, margin: 2, scalable: true }); } catch { return ''; }
+}
+
+/* ================= photo server: own hosting (api.php) or Cloudinary ================= */
+async function ownApi(fields, file) {
+  const fd = new FormData(); fd.append('key', S.server.key);
+  for (const k in fields) fd.append(k, fields[k]);
+  if (file) fd.append('file', file, 'photo.jpg');
+  const ctl = new AbortController(); const to = setTimeout(() => ctl.abort(), 45000);
+  try {
+    const r = await fetch(S.server.url, { method: 'POST', body: fd, signal: ctl.signal });
+    const j = await r.json().catch(() => ({ ok: false, error: 'HTTP ' + r.status }));
+    if (!r.ok || !j.ok) throw new Error(j.error || ('HTTP ' + r.status));
+    return j;
+  } finally { clearTimeout(to); }
+}
+async function serverUpload(blob, opts = {}) {
+  if (S.storage === 'cloudinary') return cloudUpload(blob, opts);
+  const j = await ownApi({ action: 'upload', event: opts.event || 'test' }, blob);
+  return { own: true, publicId: j.id, url: j.url, page: j.page, deleteToken: j.delete_token };
+}
+async function serverDelete(up) {
+  if (!up?.deleteToken) return false;
+  if (!up.own) return cloudDelete(up.deleteToken);
+  try { await ownApi({ action: 'delete', id: up.publicId, token: up.deleteToken }); return true; } catch { return false; }
+}
+async function cloudUpload(blob, { tags = [], minimal = false } = {}) {
+  const fd = new FormData();
+  fd.append('file', blob, 'photo.jpg');
+  fd.append('upload_preset', S.cloud.preset);
+  if (!minimal) { fd.append('tags', ['photobooth', ...tags].join(',')); fd.append('return_delete_token', '1'); }
+  const ctl = new AbortController(); const to = setTimeout(() => ctl.abort(), 45000);
+  try {
+    const r = await fetch(`https://api.cloudinary.com/v1_1/${encodeURIComponent(S.cloud.name)}/image/upload`, { method: 'POST', body: fd, signal: ctl.signal });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) {
+      const msg = j?.error?.message || ('HTTP ' + r.status);
+      if (!minimal && /param|not allowed|return_delete_token|tags/i.test(msg)) return cloudUpload(blob, { tags, minimal: true });
+      throw new Error(msg);
+    }
+    return { publicId: j.public_id, format: j.format || 'jpg', url: j.secure_url, deleteToken: j.delete_token || null };
+  } finally { clearTimeout(to); }
+}
+async function cloudDelete(token) {
+  if (!token) return false;
+  try {
+    const fd = new FormData(); fd.append('token', token);
+    const r = await fetch(`https://api.cloudinary.com/v1_1/${encodeURIComponent(S.cloud.name)}/delete_by_token`, { method: 'POST', body: fd });
+    return r.ok;
+  } catch { return false; }
+}
+function downloadPageUrl(up) {
+  if (up.own) return up.page;
+  const u = new URL(S.share.pageUrl || new URL('p.html', location.href).href);
+  u.searchParams.set('c', S.cloud.name);
+  u.searchParams.set('i', up.publicId + '.' + up.format);
+  return u.href;
+}
+
+/* ================= sound ================= */
+let AC;
+function beep(freq = 880, dur = .12, vol = .2) {
+  if (!S.behavior.sound) return;
+  try { AC ??= new (window.AudioContext || window.webkitAudioContext)(); const o = AC.createOscillator(), g = AC.createGain(); o.frequency.value = freq; g.gain.value = vol; g.gain.exponentialRampToValueAtTime(.0001, AC.currentTime + dur); o.connect(g).connect(AC.destination); o.start(); o.stop(AC.currentTime + dur); } catch {}
+}
+function shutter() {
+  if (!S.behavior.sound) return;
+  try { AC ??= new AudioContext(); const len = AC.sampleRate * .12, b = AC.createBuffer(1, len, AC.sampleRate), d = b.getChannelData(0); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3); const s = AC.createBufferSource(); s.buffer = b; const g = AC.createGain(); g.gain.value = .5; s.connect(g).connect(AC.destination); s.start(); } catch {}
+}
+
+/* ================= kiosk ================= */
+let wakeLock = null;
+async function kioskOn() {
+  if (S.kiosk.fullscreen && !document.fullscreenElement && document.documentElement.requestFullscreen) { try { await document.documentElement.requestFullscreen({ navigationUI: 'hide' }); } catch {} }
+  if (S.kiosk.wake && 'wakeLock' in navigator && !wakeLock) { try { wakeLock = await navigator.wakeLock.request('screen'); wakeLock.addEventListener('release', () => wakeLock = null); } catch {} }
+}
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && S.kiosk.wake && !wakeLock) kioskOn(); });
+history.pushState({ k: 1 }, ''); addEventListener('popstate', () => { history.pushState({ k: 1 }, ''); if (!$('#admin').classList.contains('on') && current !== 'review') go('start'); });
+addEventListener('contextmenu', e => e.preventDefault());
+
+/* ================= screens ================= */
+let current = 'start';
+function go(name) {
+  $$('.screen').forEach(s => s.classList.toggle('on', s.id === 'scr-' + name)); current = name;
+  if (name === 'start') { applyThemeVars(theme()); renderStart(); stopCamera(); }
+  clearTimeout(go._idle);
+  if (name === 'choose') go._idle = setTimeout(() => current === 'choose' && go('start'), 40000);
+}
+function applyThemeVars(th) {
+  const r = document.documentElement.style;
+  r.setProperty('--primary', th.primary); r.setProperty('--bg', th.bg); r.setProperty('--ink', th.ink); r.setProperty('--font', fontFam(th));
+  $('meta[name=theme-color]').content = th.bg;
+}
+function renderStart() {
+  const th = theme();
+  $('#start-sub').textContent = S.event.sub || ''; $('#start-name').textContent = S.event.name; $('#start-welcome').textContent = th.welcome;
+  const logo = asset('logo', th), bg = asset('bg', th);
+  $('#start-logo').classList.toggle('on', !!logo); if (logo) $('#start-logo').src = logo.src;
+  const st = $('#scr-start'); st.classList.toggle('has-bg', !!bg); st.style.backgroundImage = bg ? `url("${bg.src}")` : '';
+  $('#start-left').textContent = photosLeft();
+  $('#start-chip').style.display = S.behavior.showLeft && !overtime() ? '' : 'none';
+}
+function showMsg(ico, title, text, btn, fn) {
+  $('#msg-ico').textContent = ico; $('#msg-title').textContent = title; $('#msg-text').textContent = text;
+  const b = $('#msg-btn'); b.style.display = btn ? '' : 'none'; b.textContent = btn || ''; b.onclick = fn || null; go('msg');
+}
+function canShoot() {
+  if (!overtime() || S.limits.afterEnd === 'continue') return true;
+  showMsg('🎞', 'اكتملت صور الباقة', 'شكراً لكم! تم استخدام جميع صور الباقة. يرجى التواصل مع المشرف.', 'العودة', () => go('start'));
+  return false;
+}
+const MODE_INFO = {
+  single: { t: 'صورة واحدة', s: 'لقطة بإطار المناسبة', ico: '<svg viewBox="0 0 48 48" fill="none" stroke-width="2.5"><rect x="8" y="6" width="32" height="36" rx="3"/><circle cx="24" cy="22" r="7"/><path d="M14 36h20"/></svg>' },
+  strip: { t: 'شريط 4 صور', s: '4 لقطات متتالية', ico: '<svg viewBox="0 0 48 48" fill="none" stroke-width="2.5"><rect x="14" y="3" width="20" height="42" rx="2"/><path d="M14 13h20M14 23h20M14 33h20"/></svg>' },
+};
+const enabledModes = () => Object.keys(MODE_INFO).filter(m => S.modes[m]);
+
+/* flow: start -> (mode) -> (theme) -> camera */
+let flow = {};
+async function startFlow() {
+  beep(660, .05, .05); kioskOn();
+  if (!canShoot()) return;
+  const modes = enabledModes();
+  if (!modes.length) { toast('لا توجد أوضاع تصوير مفعّلة'); return; }
+  flow = { mode: modes.length === 1 ? modes[0] : null, themeId: null };
+  prepCamera();
+  nextStep();
+}
+async function nextStep() {
+  if (!flow.mode) return chooseMode();
+  if (!flow.themeId) {
+    const gt = guestThemes();
+    if (gt.length <= 1) flow.themeId = (gt[0] || theme()).id;
+    else return chooseTheme(gt);
+  }
+  runSession(flow.mode, flow.themeId);
+}
+function chooseMode() {
+  $('#choose-title').textContent = 'اختر نوع الصورة';
+  $('#choose-cards').innerHTML = enabledModes().map(m => `<button class="ccard" data-m="${m}">${MODE_INFO[m].ico}<div>${MODE_INFO[m].t}<br><small>${MODE_INFO[m].s}</small></div></button>`).join('');
+  go('choose');
+}
+async function chooseTheme(list) {
+  $('#choose-title').textContent = 'اختر تصميم الصورة';
+  const urls = await Promise.all(list.map(themeThumb));
+  $('#choose-cards').innerHTML = list.map((t, i) => `<button class="ccard" data-th="${t.id}"><img src="${urls[i]}" alt=""><div>${escapeHtml(t.name)}</div></button>`).join('');
+  go('choose');
+}
+$('#btn-start').onclick = startFlow;
+$('#choose-back').onclick = () => { if ($('#choose-cards [data-th]') && enabledModes().length > 1) { flow.mode = null; chooseMode(); } else go('start'); };
+$('#choose-cards').onclick = e => {
+  const m = e.target.closest('[data-m]'); const t = e.target.closest('[data-th]');
+  if (m) { flow.mode = m.dataset.m; nextStep(); }
+  if (t) { flow.themeId = t.dataset.th; nextStep(); }
+};
+
+/* ================= camera ================= */
+let stream = null, camKey = '', camPromise = null;
+const video = $('#video');
+function prepCamera() { return camPromise ??= _prepCamera().finally(() => camPromise = null); }
+async function _prepCamera() {
+  const key = S.camera.deviceId + '|' + S.camera.res;
+  if (stream && camKey === key && stream.getVideoTracks()[0]?.readyState === 'live') return true;
+  stopCamera();
+  const h = +S.camera.res || 1080, w = Math.round(h * 16 / 9);
+  const v = { width: { ideal: w }, height: { ideal: h } };
+  if (S.camera.deviceId) v.deviceId = { exact: S.camera.deviceId }; else v.facingMode = 'user';
+  try { stream = await navigator.mediaDevices.getUserMedia({ video: v, audio: false }); }
+  catch (e) {
+    try { stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false }); } catch (e2) {
+      showMsg('📷', 'تعذّر تشغيل الكاميرا', 'اسمح للبرنامج باستخدام الكاميرا من إعدادات المتصفح، وتأكد أنه مفتوح من رابط آمن (https).', 'المحاولة مجدداً', () => go('start'));
+      return false;
+    }
+  }
+  camKey = key; video.srcObject = stream; await video.play().catch(() => {});
+  if (!video.videoWidth) await new Promise(r => video.onloadedmetadata = r);
+  return true;
+}
+function stopCamera() { if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; camKey = ''; } video.srcObject = null; }
+function fitStage(aspect) {
+  const st = $('#stage'); const W = innerWidth * .96, H = innerHeight * .86;
+  let w = W, h = W / aspect; if (h > H) { h = H; w = H * aspect; }
+  st.style.width = w + 'px'; st.style.height = h + 'px'; st.dataset.a = aspect;
+}
+function grabFrame() { const c = document.createElement('canvas'); c.width = video.videoWidth; c.height = video.videoHeight; c.getContext('2d').drawImage(video, 0, 0); return c; }
+let aborted = false;
+async function countdown(n) {
+  const el = $('#count');
+  for (let i = n; i > 0; i--) { if (aborted) return; el.textContent = i; el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); beep(i === 1 ? 1100 : 760, .14); await sleep(1000); }
+  el.textContent = ''; el.classList.remove('pop');
+}
+function flash() { const f = $('#flash'); f.classList.remove('go'); void f.offsetWidth; f.classList.add('go'); shutter(); }
+$('#cam-cancel').onclick = () => { aborted = true; go('start'); };
+
+/* ================= session ================= */
+let pending = null;
+async function runSession(mode, themeId) {
+  if (!canShoot()) return;
+  aborted = false; go('camera');
+  $('#cam-msg').textContent = 'جاري تشغيل الكاميرا…'; $('#thumbs').innerHTML = ''; $('#count').textContent = '';
+  const th = themeById(themeId) || theme(); await loadThemeAssets(th);
+  const mirror = !!S.camera.mirror; video.classList.toggle('mirror', mirror);
+  const ov = $('#overlay');
+  if (mode === 'strip') { const s = OUT.strip.slot; fitStage(s.w / s.h); ov.classList.remove('on'); }
+  else { const r = singleRect(th); fitStage(r.w / r.h); const fr = asset(singleFrameKey(), th); ov.classList.toggle('on', !!fr); if (fr) ov.src = fr.src; }
+  if (!(await prepCamera()) || aborted) return;
+  const total = mode === 'strip' ? 4 : 1;
+  $('#shots').innerHTML = mode === 'strip' ? '<i></i><i></i><i></i><i></i>' : '';
+  $('#cam-msg').textContent = 'انظروا إلى الكاميرا 😊';
+  await sleep(700); if (aborted) return;
+  const shots = [];
+  try {
+    for (let i = 0; i < total; i++) {
+      await countdown(i === 0 ? (+S.camera.countdown || 3) : (+S.camera.stripGap || 2)); if (aborted) return;
+      const f = grabFrame(); shots.push(f); flash();
+      if (mode === 'strip') {
+        $$('#shots i')[i].classList.add('done');
+        const t = document.createElement('img'); t.src = f.toDataURL('image/jpeg', .5); if (mirror) t.style.transform = 'scaleX(-1)'; $('#thumbs').append(t);
+        if (i < total - 1) $('#cam-msg').textContent = `اللقطة ${i + 2} من 4 — غيّروا الوضعية! 🤪`;
+      }
+      await sleep(350);
+    }
+    if (aborted) return;
+    $('#cam-msg').textContent = 'جاري تجهيز الصورة…'; await sleep(30);
+    const out = mode === 'strip' ? composeStrip(shots, mirror, th) : composeSingle(shots[0], mirror, th);
+    const blob = await toBlob(out);
+    pending = { mode, blob, printCanvas: printSheetFor(out, mode), overtime: overtime(), printedNow: 0, upload: null, upState: 'none' };
+    EV.taken += 1; saveEv(); // counted now; refunded if the guest deletes it
+    const thumb = await toBlob(scaleCanvas(out, .18), 'image/jpeg', .7);
+    pending.id = await DB.addPhoto({ eventId: EV.id, mode, blob, thumb, time: Date.now(), printed: 0, theme: th.name }).catch(() => null);
+    showReview();
+    if (qrAllowed(pending)) startUpload(pending);
+  } catch (e) {
+    console.error(e); showMsg('⚠️', 'حدث خطأ أثناء التصوير', String(e.message || e), 'العودة', () => go('start'));
+  }
+}
+async function startUpload(p) {
+  p.upState = 'loading'; if (pending === p) renderQr();
+  try {
+    p.upload = await serverUpload(p.blob, { tags: [eventTag()], event: eventFolder() });
+    p.upState = 'ok';
+    if (p.id) { const rec = await DB.getPhoto(p.id); if (rec) { rec.cloud = p.upload; await DB.putPhoto(rec); } }
+  } catch (e) { console.warn('upload failed', e); p.upState = 'err'; p.upErr = navigator.onLine === false ? 'لا يوجد اتصال بالإنترنت' : 'تعذّر رفع الصورة'; }
+  if (pending === p) renderQr();
+}
+function renderQr() {
+  const p = pending; const card = $('#qr-card'); const show = !!p && qrAllowed(p);
+  card.style.display = show ? '' : 'none'; $('#side').classList.toggle('has-qr', show);
+  if (!show) return;
+  const q = $('#qr');
+  if (p.upState === 'ok') { q.innerHTML = qrSvg(downloadPageUrl(p.upload)); $('#qr-title').textContent = 'امسح الرمز لتحميل صورتك'; $('#qr-sub').textContent = 'افتح كاميرا جوالك ووجّهها نحو الرمز'; }
+  else if (p.upState === 'err') { q.innerHTML = '<button class="qr-retry" id="qr-retry">إعادة المحاولة</button>'; $('#qr-title').textContent = p.upErr; $('#qr-sub').textContent = 'تستطيع طباعة الصورة'; $('#qr-retry').onclick = () => { restartReviewTimer(); startUpload(p); }; }
+  else { q.innerHTML = '<div class="spin"></div>'; $('#qr-title').textContent = 'جاري تجهيز رمز التحميل…'; $('#qr-sub').textContent = ''; }
+}
+let reviewTimer, reviewStart;
+function showReview() {
+  const p = pending; const url = URL.createObjectURL(p.blob);
+  const img = $('#result'); if (img._u) URL.revokeObjectURL(img._u); img._u = url; img.src = url;
+  renderReviewButtons(); renderQr();
+  go('review'); restartReviewTimer();
+}
+function renderReviewButtons() {
+  const p = pending; const canPrint = printAllowed(p);
+  $('#r-print').style.display = canPrint ? '' : 'none';
+  $('#r-print span').textContent = p.printedNow ? 'طباعة نسخة أخرى' : 'طباعة الصورة';
+  $('#r-delete').style.display = S.behavior.allowDelete ? '' : 'none';
+  $('#r-done').classList.toggle('full', !S.behavior.allowDelete);
+  const chip = $('#review-left'); const parts = [];
+  if (!p.overtime) parts.push(`متبقي <b>${photosLeft()}</b> صورة`);
+  if (canPrint && !p.overtime && !S.limits.printsOver) parts.push(`<b>${printsLeft()}</b> مطبوعة`);
+  chip.style.display = S.behavior.showLeft && parts.length ? '' : 'none'; chip.innerHTML = parts.join(' • ');
+}
+function restartReviewTimer() {
+  clearInterval(reviewTimer); reviewStart = Date.now(); const T = (+S.behavior.reviewTimeout || 45) * 1000; const bar = $('#timer-i');
+  reviewTimer = setInterval(() => { const k = 1 - (Date.now() - reviewStart) / T; bar.style.width = Math.max(0, k * 100) + '%'; if (k <= 0 && !$('#confirm').classList.contains('on')) { clearInterval(reviewTimer); finishReview(); } }, 200);
+}
+function finishReview() { clearInterval(reviewTimer); pending = null; go('start'); }
+$('#r-done').onclick = finishReview;
+$('#r-print').onclick = async () => {
+  const p = pending; if (!p || !printAllowed(p)) return; restartReviewTimer();
+  EV.printed += 1; saveEv(); p.printedNow++;
+  if (pending === p) renderReviewButtons();
+  doPrint(p.printCanvas);
+  if (p.id) { const rec = await DB.getPhoto(p.id).catch(() => null); if (rec) { rec.printed = p.printedNow; await DB.putPhoto(rec).catch(() => {}); } }
+};
+$('#r-delete').onclick = () => { restartReviewTimer(); $('#confirm').classList.add('on'); };
+$('#c-no').onclick = () => { $('#confirm').classList.remove('on'); restartReviewTimer(); };
+$('#c-yes').onclick = async () => {
+  $('#confirm').classList.remove('on'); const p = pending; if (!p) return;
+  clearInterval(reviewTimer); pending = null;
+  if (S.behavior.deleteRefund) { EV.taken = Math.max(0, EV.taken - 1); saveEv(); }
+  if (p.id) await DB.delPhoto(p.id).catch(() => {});
+  toast('تم حذف الصورة'); go('start');
+  // remove from the server in the background (wait for an upload still in progress)
+  for (let i = 0; i < 120 && p.upState === 'loading'; i++) await sleep(250);
+  if (p.upload) {
+    const ok = await serverDelete(p.upload);
+    if (!ok) { EV.cloudFails.push({ id: p.upload.publicId, t: Date.now() }); saveEv(); }
+  }
+};
+
+/* ================= print ================= */
+function setPageSize(landscape) {
+  const map = { '4x6': ['4in', '6in'], '5x7': ['5in', '7in'], 'A4': ['210mm', '297mm'] };
+  const [a, b] = map[S.print.paper] || map['4x6'];
+  $('#page-size').textContent = `@page{size:${landscape ? b + ' ' + a : a + ' ' + b};margin:0}`;
+}
+async function doPrint(canvas) {
+  setPageSize(canvas.width > canvas.height);
+  const blob = await toBlob(canvas, 'image/jpeg', .95); const url = URL.createObjectURL(blob);
+  const area = $('#print-area'); area.innerHTML = ''; const img = new Image(); img.src = url; area.append(img);
+  await img.decode().catch(() => {});
+  toast('جاري فتح نافذة الطباعة…');
+  await sleep(150); window.print();
+  setTimeout(() => { area.innerHTML = ''; URL.revokeObjectURL(url); }, 4000);
+}
+function downloadBlob(blob, name) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); }
+
+/* ================= remote / keyboard ================= */
+addEventListener('keydown', e => {
+  if ($('#admin').classList.contains('on') || $('#pin').classList.contains('on') || $('#confirm').classList.contains('on')) return;
+  const trig = ['Enter', ' ', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'AudioVolumeUp', 'AudioVolumeDown', 'MediaPlayPause', 'PageDown', 'PageUp'].includes(e.key);
+  if (!trig) return; e.preventDefault();
+  if (current === 'start') startFlow();
+  else if (current === 'choose') { const b = $('#choose-cards button'); b && b.click(); }
+  else if (current === 'review') finishReview();
+  else if (current === 'msg') go('start');
+});
+
+/* ================= admin access ================= */
+let taps = [], pressT;
+const hs = $('#hotspot');
+hs.addEventListener('pointerdown', () => { if (current !== 'start' && current !== 'msg') return; const now = Date.now(); taps = taps.filter(t => now - t < 1500); taps.push(now); if (taps.length >= 5) { taps = []; openPin(); } pressT = setTimeout(openPin, 2500); });
+['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => hs.addEventListener(ev, () => clearTimeout(pressT)));
+let pinBuf = '';
+function openPin() { clearTimeout(pressT); if ($('#pin').classList.contains('on') || $('#admin').classList.contains('on')) return; pinBuf = ''; drawPin(); $('#pin').classList.add('on'); }
+function drawPin() { $$('#pin .dots i').forEach((d, i) => d.classList.toggle('f', i < pinBuf.length)); }
+$('#pad').innerHTML = [1, 2, 3, 4, 5, 6, 7, 8, 9, '', 0, '⌫'].map(k => k === '' ? '<span></span>' : `<button data-k="${k}">${k}</button>`).join('');
+$('#pad').onclick = e => {
+  const b = e.target.closest('button'); if (!b) return; const k = b.dataset.k;
+  if (k === '⌫') pinBuf = pinBuf.slice(0, -1); else if (pinBuf.length < 4) pinBuf += k;
+  drawPin();
+  if (pinBuf.length === 4) setTimeout(() => {
+    if (pinBuf === S.pin) { $('#pin').classList.remove('on'); openAdmin(); }
+    else { $('#pin').classList.add('shake'); setTimeout(() => $('#pin').classList.remove('shake'), 400); pinBuf = ''; drawPin(); }
+  }, 120);
+};
+$('#pin-cancel').onclick = () => $('#pin').classList.remove('on');
+
+/* ================= admin panel ================= */
+let editId = null;
+function openAdmin() { editId = S.activeTheme; $('#admin').classList.add('on'); bindFields(); renderDash(); renderPkgs(); renderThemes(); renderCloudStatus(); listCams(false); }
+$('#adm-close').onclick = async () => { $('#admin').classList.remove('on'); await loadThemeAssets(theme()); go('start'); kioskOn(); };
+$('#adm-nav').onclick = e => {
+  const b = e.target.closest('[data-tab]'); if (!b) return;
+  $$('#adm-nav [data-tab]').forEach(x => x.classList.toggle('on', x === b));
+  $$('.tab').forEach(t => t.classList.toggle('on', t.dataset.tab === b.dataset.tab));
+  bindFields();
+  ({ dash: renderDash, gallery: renderGallery, theme: renderThemes, event: renderPkgs, qr: renderCloudStatus })[b.dataset.tab]?.();
+  $('.adm-main').scrollTop = 0;
+};
+function bindFields() {
+  $$('[data-k]', $('#admin')).forEach(el => {
+    const k = el.dataset.k, v = getPath(S, k);
+    if (el.type === 'checkbox') el.checked = !!v; else el.value = v ?? '';
+    el.onchange = () => {
+      let nv = el.type === 'checkbox' ? el.checked : el.value.trim();
+      if ('num' in el.dataset) nv = +nv || 0;
+      setPath(S, k, nv); save();
+      $$(`[data-k="${k}"]`).forEach(o => { if (o !== el) { if (o.type === 'checkbox') o.checked = !!nv; else o.value = nv; } });
+      if (k.startsWith('camera.')) stopCamera();
+      if (k.startsWith('event.') || k === 'output.orientation') drawPreview();
+      if (k.startsWith('cloud.')) renderCloudStatus();
+      renderDash();
+      toast('تم الحفظ ✓', 1000);
+    };
+  });
+  $$('input[name=afterEnd]').forEach(r => { r.checked = r.value === S.limits.afterEnd; r.onchange = () => { S.limits.afterEnd = r.value; save(); renderDash(); toast('تم الحفظ ✓', 1000); }; });
+}
+function money(n) { return (Math.round(n * 100) / 100).toLocaleString('ar') + ' ' + S.billing.currency; }
+function renderDash() {
+  const p = pkg();
+  $('#d-lead').textContent = `باقة "${p?.name || '-'}" • ثيم البداية: ${theme().name} • ${guestThemes().length} ثيم متاح للضيوف`;
+  $('#d-taken').innerHTML = `${EV.taken} <small>/ ${photoLimit()}</small>`;
+  $('#d-left').textContent = overtime() ? 'انتهت' : photosLeft();
+  $('#st-taken').classList.toggle('alert', overtime());
+  $('#d-printed').innerHTML = `${EV.printed} <small>/ ${printLimit()}</small>`;
+  $('#d-pleft').textContent = printsLeft();
+  $('#d-taken-bar').style.width = Math.min(100, EV.taken / Math.max(1, photoLimit()) * 100) + '%';
+  $('#d-print-bar').style.width = Math.min(100, EV.printed / Math.max(1, printLimit()) * 100) + '%';
+  $('#after-opts').classList.toggle('off', S.limits.afterEnd !== 'continue');
+  const xPh = Math.max(0, EV.taken - (p?.photos || 0)), xPr = Math.max(0, EV.printed - (p?.prints || 0));
+  const cPh = xPh / 10 * S.billing.extraPhotos10, cPr = xPr / 10 * S.billing.extraPrints10;
+  $('#d-inv').innerHTML = `<tr><td>باقة "${escapeHtml(p?.name || '')}" (${p?.photos} صورة، ${p?.prints} مطبوعة)</td><td>${money(p?.price || 0)}</td></tr>
+    <tr><td>صور فوق الباقة: ${xPh}</td><td>${money(cPh)}</td></tr>
+    <tr><td>مطبوعات فوق الباقة: ${xPr}</td><td>${money(cPr)}</td></tr>
+    <tr class="t"><td>الإجمالي</td><td>${money((p?.price || 0) + cPh + cPr)}</td></tr>` +
+    (EV.cloudFails.length ? `<tr><td colspan="2" style="color:#e0a83a;font-size:13px">⚠ ${EV.cloudFails.length} صورة حذفها الضيوف ولم تُحذف من السيرفر — احذفها يدوياً من Cloudinary</td></tr>` : '');
+}
+$$('[data-extra]').forEach(b => b.onclick = () => {
+  const n = +b.dataset.n; if (b.dataset.extra === 'photos') EV.extraPhotos += n; else EV.extraPrints += n;
+  saveEv(); renderDash(); toast(`تمت إضافة ${n} ✓`);
+});
+$('#new-event').onclick = () => {
+  if (!confirm('بدء حدث جديد؟ ستُصفّر العدادات. صور الحدث السابق تبقى في الجهاز حتى تحذفها.')) return;
+  EV = { id: uid(), startedAt: Date.now(), taken: 0, printed: 0, extraPhotos: 0, extraPrints: 0, cloudFails: [] }; saveEv(); renderDash(); toast('بدأ حدث جديد ✓');
+};
+function renderPkgs() {
+  $('#pkgs').innerHTML = S.packages.map(p => `<div class="pkg ${p.id === S.activePackage ? 'on' : ''}" data-id="${p.id}">
+    <label class="f">اسم الباقة<input type="text" data-p="name" value="${escapeHtml(p.name)}"></label>
+    <div class="row2"><label class="f">عدد الصور<input type="number" min="0" data-p="photos" value="${p.photos}"></label>
+    <label class="f">المطبوعات<input type="number" min="0" data-p="prints" value="${p.prints}"></label></div>
+    <label class="f">السعر (${escapeHtml(S.billing.currency)})<input type="number" min="0" step="0.5" data-p="price" value="${p.price}"></label>
+    <div class="btns"><button class="btn sm ${p.id === S.activePackage ? 'gold' : ''}" data-act="use">${p.id === S.activePackage ? '✓ الباقة الفعّالة' : 'اختيار'}</button>
+    <button class="btn sm red" data-act="del">حذف</button></div></div>`).join('');
+}
+$('#pkgs').addEventListener('change', e => {
+  const i = e.target.closest('[data-p]'); if (!i) return; const p = S.packages.find(x => x.id === i.closest('.pkg').dataset.id);
+  p[i.dataset.p] = i.type === 'number' ? (+i.value || 0) : i.value; save(); renderDash(); toast('تم الحفظ ✓', 1000);
+});
+$('#pkgs').addEventListener('click', e => {
+  const b = e.target.closest('[data-act]'); if (!b) return; const id = b.closest('.pkg').dataset.id;
+  if (b.dataset.act === 'use') { S.activePackage = id; save(); renderPkgs(); renderDash(); toast('تم اختيار الباقة ✓'); }
+  else if (S.packages.length > 1 && confirm('حذف هذه الباقة؟')) { S.packages = S.packages.filter(p => p.id !== id); if (S.activePackage === id) S.activePackage = S.packages[0].id; save(); renderPkgs(); }
+});
+$('#pkg-add').onclick = () => { S.packages.push({ id: uid(), name: 'باقة جديدة', photos: 50, prints: 0, price: 0 }); save(); renderPkgs(); };
+
+/* ---- themes ---- */
+let pvMode = 'single';
+const editTheme = () => themeById(editId) || theme();
+async function renderThemes() {
+  if (!themeById(editId)) editId = S.activeTheme;
+  const urls = await Promise.all(S.themes.map(themeThumb));
+  $('#themes').innerHTML = S.themes.map((t, i) => `<div class="th ${t.id === editId ? 'edit' : ''}" data-id="${t.id}">
+    <div class="pv" data-edit><img src="${urls[i]}" alt=""></div>
+    <div class="nm"><span>${escapeHtml(t.name)}</span>${t.id === S.activeTheme ? '<em>البداية</em>' : ''}</div>
+    <div class="ctl">
+      <label><input type="checkbox" data-guest ${t.guest ? 'checked' : ''}>متاح للضيوف</label>
+      <label><input type="radio" name="th-start" data-start ${t.id === S.activeTheme ? 'checked' : ''}>ثيم شاشة البداية</label>
+    </div></div>`).join('');
+  const th = editTheme();
+  $('#th-edit-title').textContent = 'تعديل الثيم: ' + th.name;
+  $$('[data-t]').forEach(el => { el.value = th[el.dataset.t] ?? ''; el.oninput = el.onchange = () => { th[el.dataset.t] = el.value; save(); drawPreview(); clearTimeout(renderThemes._t); renderThemes._t = setTimeout(refreshThumb, 400); }; });
+  renderUploads(); await loadThemeAssets(th); drawPreview();
+}
+async function refreshThumb() { const th = editTheme(); const card = $(`#themes .th[data-id="${th.id}"]`); if (!card) return; $('img', card).src = await themeThumb(th); $('.nm span', card).textContent = th.name; $('#th-edit-title').textContent = 'تعديل الثيم: ' + th.name; }
+$('#themes').addEventListener('click', e => {
+  const card = e.target.closest('.th'); if (!card) return; const id = card.dataset.id; const t = themeById(id);
+  if (e.target.matches('[data-guest]')) {
+    if (!e.target.checked && guestThemes().length <= 1) { e.target.checked = true; return toast('يجب أن يبقى ثيم واحد متاحاً على الأقل'); }
+    t.guest = e.target.checked; save(); renderDash(); return;
+  }
+  if (e.target.matches('[data-start]')) { S.activeTheme = id; t.guest = true; save(); editId = id; renderThemes(); renderDash(); return; }
+  if (e.target.closest('[data-edit]')) { editId = id; renderThemes(); }
+});
+$('#th-add').onclick = () => { const t = Object.assign(presetTheme(PRESETS[0]), { id: uid(), preset: null, name: 'ثيم جديد', guest: false }); S.themes.push(t); editId = t.id; save(); renderThemes(); };
+$('#th-dup').onclick = async () => {
+  const src = editTheme(); const t = Object.assign(clone(src), { id: uid(), preset: null, name: src.name + ' (نسخة)', guest: false });
+  for (const a of ASSET_KINDS) { const b = await DB.getAsset(src.id + ':' + a.k).catch(() => null); if (b) await DB.putAsset(t.id + ':' + a.k, b); }
+  S.themes.push(t); editId = t.id; save(); renderThemes(); toast('تم نسخ الثيم ✓');
+};
+$('#th-del').onclick = async () => {
+  if (S.themes.length < 2) return toast('يجب أن يبقى ثيم واحد على الأقل');
+  const th = editTheme(); if (!confirm('حذف الثيم "' + th.name + '" وإطاراته؟')) return;
+  for (const a of ASSET_KINDS) { await DB.delAsset(th.id + ':' + a.k).catch(() => {}); delete IMG[th.id + ':' + a.k]; }
+  S.themes = S.themes.filter(t => t.id !== th.id);
+  if (S.activeTheme === th.id) S.activeTheme = S.themes[0].id;
+  if (!S.themes.some(t => t.guest)) themeById(S.activeTheme).guest = true;
+  editId = S.activeTheme; save(); renderThemes();
+};
+function renderUploads() {
+  const th = editTheme();
+  $('#uploads').innerHTML = ASSET_KINDS.map(a => {
+    const im = asset(a.k, th);
+    return `<div class="up" data-a="${a.k}"><div class="pv">${im ? `<img src="${im.src}">` : ''}</div>
+      <div class="tx"><b>${a.title}</b><span>${a.size ? `${a.size[0]}×${a.size[1]} بكسل، PNG شفاف` : 'PNG أو JPG'}</span></div>
+      <div class="btns"><label class="btn sm gold">${im ? 'تغيير' : 'رفع'}<input type="file" accept="image/*" hidden></label>
+      ${im ? '<button class="btn sm red" data-rm>إزالة</button>' : ''}
+      ${a.tpl ? '<button class="btn sm" data-tpl>القالب</button>' : ''}</div></div>`;
+  }).join('');
+}
+$('#uploads').addEventListener('change', async e => {
+  const inp = e.target; if (inp.type !== 'file' || !inp.files[0]) return; const k = inp.closest('.up').dataset.a; const th = editTheme();
+  const f = inp.files[0]; const a = ASSET_KINDS.find(x => x.k === k);
+  const im = await blobToImg(f).catch(() => null); if (!im) return toast('تعذّرت قراءة الصورة');
+  if (a.size && Math.abs(im.naturalWidth / im.naturalHeight - a.size[0] / a.size[1]) > .02) toast(`تنبيه: أبعاد الصورة ${im.naturalWidth}×${im.naturalHeight} لا تطابق ${a.size[0]}×${a.size[1]}`, 4000);
+  await DB.putAsset(th.id + ':' + k, f); IMG[th.id + ':' + k] = im; renderUploads(); drawPreview(); refreshThumb(); toast('تم الرفع ✓');
+});
+$('#uploads').addEventListener('click', async e => {
+  const up = e.target.closest('.up'); if (!up) return; const k = up.dataset.a; const th = editTheme();
+  if (e.target.closest('[data-rm]')) { await DB.delAsset(th.id + ':' + k); IMG[th.id + ':' + k] = null; renderUploads(); drawPreview(); refreshThumb(); }
+  if (e.target.closest('[data-tpl]')) downloadTemplate(ASSET_KINDS.find(x => x.k === k));
+});
+async function downloadTemplate(a) {
+  const [w, h] = a.size; const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d');
+  x.fillStyle = '#e9e4dc'; x.fillRect(0, 0, w, h);
+  let holes;
+  if (a.tpl === 'strip') holes = [0, 1, 2, 3].map(stripSlot);
+  else { const m = Math.round(w * .045), band = Math.round(h * (w > h ? .2 : .17)); holes = [{ x: m, y: m, w: w - 2 * m, h: h - m - band }]; }
+  holes.forEach((r, i) => { x.fillStyle = '#7fb8e6'; x.fillRect(r.x, r.y, r.w, r.h); x.fillStyle = '#1d4e7a'; x.font = `700 ${Math.round(r.w / (a.tpl === "strip" ? 16 : 24))}px Tajawal,sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(a.tpl === 'strip' ? `مكان الصورة ${i + 1} — اجعله شفافاً` : 'مكان الصورة المقترح — اجعله شفافاً', r.x + r.w / 2, r.y + r.h / 2); });
+  x.strokeStyle = '#d9534f'; x.setLineDash([12, 10]); x.lineWidth = 3; const safe = Math.round(w * .03); x.strokeRect(safe, safe, w - 2 * safe, h - 2 * safe);
+  x.fillStyle = '#555'; x.font = `500 ${Math.round(w / 40)}px Tajawal,sans-serif`; x.textAlign = 'center';
+  x.fillText(`قالب ${a.title} — ${w}×${h} — الخط الأحمر: حدود آمنة للقص`, w / 2, h - Math.round(h * .015) - 10);
+  downloadBlob(await toBlob(c, 'image/png'), `template-${a.tpl}-${w}x${h}.png`);
+}
+function drawPreview() {
+  const cv = $('#preview-canvas'); if (!cv || !$('#admin').classList.contains('on')) return;
+  const th = editTheme(); const out = pvMode === 'strip' ? composeStrip([0, 1, 2, 3].map(i => samplePhoto(800, 520, i)), false, th) : composeSingle(samplePhoto(1600, 1200), false, th);
+  cv.width = out.width; cv.height = out.height; cv.getContext('2d').drawImage(out, 0, 0);
+  cv.style.maxWidth = pvMode === 'strip' ? '140px' : (out.width > out.height ? '320px' : '280px');
+}
+$$('[data-pv]').forEach(b => b.onclick = () => { pvMode = b.dataset.pv; drawPreview(); });
+
+/* ---- cloud ---- */
+function renderCloudStatus() {
+  const own = S.storage !== 'cloudinary';
+  $$('input[name=storage]').forEach(r => r.checked = r.value === (own ? 'own' : 'cloudinary'));
+  $('#st-own').hidden = $('#help-own').hidden = !own;
+  $('#st-cloud').hidden = $('#help-cloud').hidden = $('#help-page').hidden = own;
+  const s = $('#cl-status');
+  if (!cloudReady()) { s.className = 'status bad'; s.textContent = 'غير مُعدّ — لن يظهر رمز QR'; }
+  else { s.className = 'status ok'; s.textContent = 'مُعدّ ✓'; }
+}
+$$('input[name=storage]').forEach(r => r.onchange = () => { S.storage = r.value; save(); renderCloudStatus(); toast('تم الحفظ ✓', 1000); });
+const OWN_ERR = { 'Wrong key': 'المفتاح السري لا يطابق config.php', 'Set PB_SECRET_KEY in config.php first': 'غيّر المفتاح السري في config.php أولاً', 'photos folder is not writable': 'مجلد photos لا يقبل الكتابة — اجعل صلاحياته 755', 'Cannot create photos folder': 'تعذّر إنشاء مجلد photos على السيرفر' };
+$('#cl-test').onclick = async () => {
+  if (!cloudReady()) return toast(S.storage === 'cloudinary' ? 'أدخل Cloud name و Upload preset أولاً' : 'أدخل رابط api.php (يبدأ بـ https) والمفتاح السري أولاً');
+  const btn = $('#cl-test'); btn.disabled = true; btn.textContent = 'جاري الاختبار…';
+  try {
+    if (S.storage !== 'cloudinary') await ownApi({ action: 'test' });
+    const c = document.createElement('canvas'); c.width = 64; c.height = 64; const x = c.getContext('2d'); x.fillStyle = '#c9a96e'; x.fillRect(0, 0, 64, 64);
+    const up = await serverUpload(await toBlob(c), { tags: ['photobooth_test'], event: 'test' });
+    const del = await serverDelete(up);
+    toast(del ? 'الاتصال يعمل ✓ والرفع والحذف يعملان ✓' : 'الاتصال يعمل ✓ — لكن الحذف لا يعمل' + (S.storage === 'cloudinary' ? ': فعّل "Return delete token" في الـ preset' : ''), 6000);
+  } catch (e) {
+    const m = e.name === 'AbortError' ? 'انتهت المهلة' : (OWN_ERR[e.message] || (e.message === 'Failed to fetch' ? 'لم يصل للسيرفر — تأكد من الرابط وأن config.php يسمح برابط البرنامج' : e.message));
+    toast('فشل الاتصال: ' + m, 7000);
+  }
+  btn.disabled = false; btn.textContent = 'اختبار الاتصال';
+};
+
+/* ---- camera list ---- */
+async function listCams(ask) {
+  try {
+    if (ask) { const s = await navigator.mediaDevices.getUserMedia({ video: true }); s.getTracks().forEach(t => t.stop()); }
+    const devs = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === 'videoinput');
+    const sel = $('#cam-devices'); const cur = S.camera.deviceId;
+    sel.innerHTML = '<option value="">الأمامية (افتراضي)</option>' + devs.filter(d => d.deviceId).map((d, i) => `<option value="${escapeHtml(d.deviceId)}">${escapeHtml(d.label || 'كاميرا ' + (i + 1))}</option>`).join('');
+    sel.value = cur; if (sel.value !== cur) sel.value = '';
+  } catch { if (ask) toast('تعذّر الوصول للكاميرات'); }
+}
+$('#cam-refresh').onclick = () => listCams(true);
+$('#print-test').onclick = () => doPrint(composeSingle(samplePhoto(1600, 1200), false, theme()));
+
+/* ---- gallery ---- */
+let galUrls = [];
+async function renderGallery() {
+  galUrls.forEach(u => URL.revokeObjectURL(u)); galUrls = [];
+  const ps = (await DB.photos(EV.id).catch(() => [])).sort((a, b) => b.time - a.time);
+  $('#g-lead').textContent = `${ps.length} صورة محفوظة على الجهاز من الحدث الحالي.`;
+  const lbl = { single: 'صورة', strip: 'شريط' };
+  $('#gal').innerHTML = ps.map(p => { const u = URL.createObjectURL(p.thumb || p.blob); galUrls.push(u); return `<button data-id="${p.id}"><img src="${u}" loading="lazy"><span class="tag">${lbl[p.mode] || ''}${p.printed ? ' • 🖨' + p.printed : ''}${p.cloud ? ' • ☁' : ''}</span></button>`; }).join('') || '<p style="color:#a59a8c">لا توجد صور بعد.</p>';
+}
+let viewing = null;
+$('#gal').onclick = async e => {
+  const b = e.target.closest('[data-id]'); if (!b) return; viewing = await DB.getPhoto(+b.dataset.id); if (!viewing) return;
+  const im = $('#v-img'); if (im._u) URL.revokeObjectURL(im._u); im._u = URL.createObjectURL(viewing.blob); im.src = im._u; $('#viewer').classList.add('on');
+};
+$('#v-close').onclick = () => $('#viewer').classList.remove('on');
+$('#v-dl').onclick = () => downloadBlob(viewing.blob, `photo-${viewing.id}.jpg`);
+$('#v-del').onclick = async () => { if (!confirm('حذف الصورة من الجهاز؟ (لا يغيّر العدادات)')) return; await DB.delPhoto(viewing.id); $('#viewer').classList.remove('on'); renderGallery(); };
+$('#v-print').onclick = async () => {
+  const im = await blobToImg(viewing.blob); const c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight; c.getContext('2d').drawImage(im, 0, 0);
+  doPrint(printSheetFor(c, viewing.mode));
+};
+$('#g-zip').onclick = async () => {
+  const ps = await DB.photos(EV.id); if (!ps.length) return toast('لا توجد صور');
+  toast('جاري تجهيز الملف…', 4000); const files = {};
+  for (const p of ps) files[`${String(p.id).padStart(4, '0')}-${p.mode}.jpg`] = [new Uint8Array(await p.blob.arrayBuffer()), { level: 0 }];
+  const zip = window.fflate.zipSync(files); const name = (S.event.name || 'event').replace(/[^\p{L}\p{N} _-]/gu, '').trim() || 'event';
+  downloadBlob(new Blob([zip], { type: 'application/zip' }), `${name} - photobooth.zip`);
+};
+$('#g-clear').onclick = async () => { if (!confirm('حذف جميع صور الحدث الحالي من الجهاز نهائياً؟ صدّرها أولاً.')) return; await DB.clearPhotos(EV.id); renderGallery(); toast('تم الحذف'); };
+
+/* ---- security & backup ---- */
+$('#pin-save').onclick = () => { const v = $('#pin-new').value; if (!/^\d{4}$/.test(v)) return toast('الرمز يجب أن يكون 4 أرقام'); S.pin = v; save(); $('#pin-new').value = ''; toast('تم تغيير الرمز ✓'); };
+$('#bk-export').onclick = () => downloadBlob(new Blob([JSON.stringify(S, null, 2)], { type: 'application/json' }), 'photobooth-settings.json');
+$('#bk-import').onchange = async e => {
+  const f = e.target.files[0]; if (!f) return;
+  try { const o = JSON.parse(await f.text()); localStorage.setItem('pb.settings', JSON.stringify(o)); S = loadSettings(); save(); editId = S.activeTheme; bindFields(); renderDash(); renderPkgs(); renderThemes(); toast('تم الاستيراد ✓'); } catch { toast('ملف غير صالح'); }
+};
+
+/* ================= boot ================= */
+(async () => {
+  try { navigator.storage?.persist?.(); } catch {}
+  if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+  await Promise.race([loadFonts(), sleep(2500)]);
+  await loadThemeAssets(theme()).catch(() => {});
+  go('start');
+})();
+addEventListener('resize', () => { if (current === 'camera') { const a = +$('#stage').dataset.a; if (a) fitStage(a); } });
+</script>
+</body>
+</html>
