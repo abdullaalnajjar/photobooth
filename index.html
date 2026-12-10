@@ -3043,7 +3043,7 @@ const PRESETS = [
   { preset: 'lavender', name: 'لافندر', primary: '#7a64a8', bg: '#ece7f5', ink: '#2f2748', welcome: 'ابتسموا للذكرى', font: 'Tajawal', style: 'minimal' },
   { preset: 'ramadan', name: 'رمضاني ليلي', primary: '#d9b25f', bg: '#1c2340', ink: '#fbf3df', welcome: 'رمضان كريم', font: 'Amiri', style: 'gala', maknoonLogo: true },
   { preset: 'mono', name: 'أبيض وأسود', primary: '#111111', bg: '#f4f4f2', ink: '#111111', welcome: 'اضحك… أنت في الصورة', font: 'Reem Kufi', style: 'classic' },
-  { preset: 'vintage', name: 'فيلم قديم', primary: '#6b4a2b', bg: '#efe2c4', ink: '#3b2a18', welcome: 'ذكريات لا تُنسى', font: 'Amiri', style: 'vintage' },
+  { preset: 'vintage', name: 'فيلم قديم', primary: '#c9a46a', bg: '#1d140d', ink: '#f3e4c0', welcome: 'ذكريات لا تُنسى', font: 'Amiri', style: 'vintage' },
   { preset: 'wedding', name: 'عرس', primary: '#b89152', bg: '#fbf6ee', ink: '#4a3a2a', welcome: 'مبروك… أهلاً بالعروسين', font: 'Amiri', style: 'wedding' },
   { preset: 'party', name: 'حفلة ملونة', primary: '#ffcc33', bg: '#2a1250', ink: '#ffffff', welcome: 'يلا نصوّر! 🎉', font: 'Reem Kufi', style: 'classic' },
 ];
@@ -3268,6 +3268,12 @@ function vintageFx(ctx, r, k) { // sepia tint, vignette and film grain over a ph
   for (let i = 0; i < n; i++) ctx.fillRect(r.x + g() * r.w, r.y + g() * r.h, 2 * k, 2 * k);
   ctx.restore();
 }
+function sprockets(ctx, w, h, k) { // film-edge sprocket holes down both sides
+  ctx.save(); ctx.fillStyle = 'rgba(232,211,163,0.85)';
+  const sw = 22 * k, sh = 30 * k, step = 64 * k;
+  for (let y = 20 * k; y + sh < h; y += step) { ctx.fillRect(14 * k, y, sw, sh); ctx.fillRect(w - 14 * k - sw, y, sw, sh); }
+  ctx.restore();
+}
 function coupleSVG(c) { // bride and groom line drawing, tinted with the theme colour
   return `<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300" viewBox="0 0 400 300">
 <g stroke="${c}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
@@ -3306,6 +3312,7 @@ function composeSingle(src, mirror, th) {
   const { w, h } = singleSize(); const c = document.createElement('canvas'); c.width = w; c.height = h; const ctx = c.getContext('2d');
   const frame = asset(singleFrameKey(), th); const r = singleRect(th); const k = Math.min(w, h) / 1200;
   if (th.style === 'gala') drawBokeh(ctx, w, h, th); else { ctx.fillStyle = th.style === 'polaroid' ? '#ffffff' : th.bg; ctx.fillRect(0, 0, w, h); }
+  if (th.style === 'vintage' && !frame) sprockets(ctx, w, h, k);
   if (th.style === 'vintage' && !frame) { ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.28)'; ctx.shadowBlur = 24 * k; ctx.fillStyle = '#fbf6e9'; ctx.fillRect(r.x - 16 * k, r.y - 16 * k, r.w + 32 * k, r.h + 32 * k); ctx.restore(); }
   drawCover(ctx, src, r, mirror);
   if (th.style === 'vintage' && !frame) vintageFx(ctx, r, k);
@@ -3342,6 +3349,7 @@ function composeStrip(shots, mirror, th) {
   const { w, h } = OUT.strip; const c = document.createElement('canvas'); c.width = w; c.height = h; const ctx = c.getContext('2d');
   const frame = asset('frameStrip', th);
   if (th.style === 'gala') drawBokeh(ctx, w, h, th); else { ctx.fillStyle = th.style === 'polaroid' ? '#ffffff' : th.bg; ctx.fillRect(0, 0, w, h); }
+  if (th.style === 'vintage' && !frame) sprockets(ctx, w, h, 1);
   shots.forEach((s, i) => { drawCover(ctx, s, stripSlot(i), mirror); if (th.style === 'vintage') vintageFx(ctx, stripSlot(i), 0.6); });
   if (frame) { ctx.drawImage(frame, 0, 0, w, h); return c; }
   if (th.style === 'gala') shots.forEach((_, i) => gilt(ctx, stripSlot(i), th, 0.6));
