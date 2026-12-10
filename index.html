@@ -3043,6 +3043,8 @@ const PRESETS = [
   { preset: 'lavender', name: 'لافندر', primary: '#7a64a8', bg: '#ece7f5', ink: '#2f2748', welcome: 'ابتسموا للذكرى', font: 'Tajawal', style: 'minimal' },
   { preset: 'ramadan', name: 'رمضاني ليلي', primary: '#d9b25f', bg: '#1c2340', ink: '#fbf3df', welcome: 'رمضان كريم', font: 'Amiri', style: 'gala', maknoonLogo: true },
   { preset: 'mono', name: 'أبيض وأسود', primary: '#111111', bg: '#f4f4f2', ink: '#111111', welcome: 'اضحك… أنت في الصورة', font: 'Reem Kufi', style: 'classic' },
+  { preset: 'vintage', name: 'فيلم قديم', primary: '#6b4a2b', bg: '#efe2c4', ink: '#3b2a18', welcome: 'ذكريات لا تُنسى', font: 'Amiri', style: 'vintage' },
+  { preset: 'wedding', name: 'عرس', primary: '#b89152', bg: '#fbf6ee', ink: '#4a3a2a', welcome: 'مبروك… أهلاً بالعروسين', font: 'Amiri', style: 'wedding' },
   { preset: 'party', name: 'حفلة ملونة', primary: '#ffcc33', bg: '#2a1250', ink: '#ffffff', welcome: 'يلا نصوّر! 🎉', font: 'Reem Kufi', style: 'classic' },
 ];
 const presetTheme = p => Object.assign({ id: 'pre-' + p.preset, guest: false, maknoonLogo: true }, clone(p));
@@ -3149,7 +3151,8 @@ function singleRect(th) {
   if (asset(singleFrameKey(), th) || th.style === 'minimal' || th.style === 'none') return { x: 0, y: 0, w, h };
   const gala = th.style === 'gala';
   const m = Math.round(w * (th.style === 'elegant' || gala ? (gala ? 0.1 : 0.07) : 0.045));
-  const band = Math.round(h * (land ? (gala ? 0.24 : 0.2) : (gala ? 0.25 : 0.17)));
+  const wed = th.style === 'wedding';
+  const band = Math.round(h * (land ? (gala ? 0.24 : wed ? 0.3 : 0.2) : (gala ? 0.25 : wed ? 0.27 : 0.17)));
   return { x: m, y: m, w: w - m * 2, h: h - m - band };
 }
 function stripSlot(i) { const s = OUT.strip.slot; return { x: s.x, y: s.y + i * (s.h + s.gap), w: s.w, h: s.h }; }
@@ -3240,6 +3243,7 @@ function gilt(ctx, r, th, k) {
 }
 function decorate(ctx, r, th, k) {
   if (th.style === 'gala') { gilt(ctx, r, th, k); return; }
+  if (th.style === 'wedding') { ctx.strokeStyle = th.primary; ctx.lineWidth = 3 * k; ctx.strokeRect(r.x - 10 * k, r.y - 10 * k, r.w + 20 * k, r.h + 20 * k); ctx.lineWidth = 1 * k; ctx.strokeRect(r.x - 18 * k, r.y - 18 * k, r.w + 36 * k, r.h + 36 * k); return; }
   if (th.style === 'classic') { ctx.strokeStyle = th.primary; ctx.lineWidth = 3 * k; ctx.strokeRect(r.x - 10 * k, r.y - 10 * k, r.w + 20 * k, r.h + 20 * k); }
   if (th.style === 'elegant') {
     const g1 = 14 * k, g2 = 26 * k;
@@ -3250,16 +3254,72 @@ function decorate(ctx, r, th, k) {
     corner(ctx, r.x - o, r.y + r.h + o, 1, -1, L, th.primary, k); corner(ctx, r.x + r.w + o, r.y + r.h + o, -1, -1, L, th.primary, k);
   }
 }
+/* ---- vintage (old film) and wedding helpers ---- */
+function vintageFx(ctx, r, k) { // sepia tint, vignette and film grain over a photo rectangle
+  ctx.save();
+  ctx.globalCompositeOperation = 'multiply'; ctx.fillStyle = 'rgba(214,170,110,0.6)'; ctx.fillRect(r.x, r.y, r.w, r.h);
+  ctx.globalCompositeOperation = 'source-over';
+  const cx = r.x + r.w / 2, cy = r.y + r.h / 2;
+  const v = ctx.createRadialGradient(cx, cy, Math.min(r.w, r.h) * 0.35, cx, cy, Math.max(r.w, r.h) * 0.75);
+  v.addColorStop(0, 'rgba(40,20,0,0)'); v.addColorStop(1, 'rgba(40,20,0,0.5)');
+  ctx.fillStyle = v; ctx.fillRect(r.x, r.y, r.w, r.h);
+  const g = rng(11); ctx.fillStyle = 'rgba(60,40,20,0.08)';
+  const n = Math.round(2000 * (r.w * r.h) / (1040 * 1500));
+  for (let i = 0; i < n; i++) ctx.fillRect(r.x + g() * r.w, r.y + g() * r.h, 2 * k, 2 * k);
+  ctx.restore();
+}
+function coupleSVG(c) { // bride and groom line drawing, tinted with the theme colour
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300" viewBox="0 0 400 300">
+<g stroke="${c}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+<line x1="40" y1="298" x2="360" y2="298" stroke-opacity=".45"/>
+<path d="M200 62 C184 50 184 34 196 34 C200 34 200 38 200 40 C200 38 200 34 204 34 C216 34 216 50 200 62 Z" fill="${c}"/>
+<path d="M70 298 L78 150 Q80 132 100 128 L150 128 Q170 132 172 150 L180 298 Z" fill="#2c3550"/>
+<path d="M115 128 L125 170 L135 128 Z" fill="#ffffff"/>
+<path d="M125 140 L120 160 L125 176 L130 160 Z" fill="${c}"/>
+<circle cx="125" cy="95" r="30" fill="#f1d3b5"/>
+<path d="M95 90 Q100 58 125 58 Q150 58 155 90 Q140 72 125 74 Q108 72 95 90 Z" fill="#3b2a20"/>
+<path d="M275 62 Q228 84 214 226 Q272 206 336 226 Q322 84 275 62 Z" fill="#ffffff" fill-opacity=".75"/>
+<path d="M255 130 L295 130 L300 190 L250 190 Z" fill="#fbf7f0"/>
+<path d="M250 190 L300 190 L340 298 L210 298 Z" fill="#fbf7f0"/>
+<circle cx="275" cy="98" r="28" fill="#f1d3b5"/>
+<circle cx="275" cy="70" r="13" fill="#3b2a20"/>
+<circle cx="246" cy="214" r="16" fill="#d98c8c"/>
+<path d="M236 226 L226 240 M256 226 L266 240" stroke-width="2"/>
+</g></svg>`;
+}
+const COUPLE = {};
+function weddingImg(color) {
+  if (!COUPLE[color]) {
+    const img = new Image();
+    img.onload = () => { for (const k in thumbCache) delete thumbCache[k]; drawPreview(); };
+    img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(coupleSVG(color));
+    COUPLE[color] = img;
+  }
+  const img = COUPLE[color];
+  return img.naturalWidth ? img : null;
+}
+function weddingArt(ctx, cx, top, hgt, color) {
+  const img = weddingImg(color); if (!img || hgt <= 0) return;
+  const wdt = hgt * 4 / 3; ctx.drawImage(img, cx - wdt / 2, top, wdt, hgt);
+}
 function composeSingle(src, mirror, th) {
   const { w, h } = singleSize(); const c = document.createElement('canvas'); c.width = w; c.height = h; const ctx = c.getContext('2d');
   const frame = asset(singleFrameKey(), th); const r = singleRect(th); const k = Math.min(w, h) / 1200;
   if (th.style === 'gala') drawBokeh(ctx, w, h, th); else { ctx.fillStyle = th.style === 'polaroid' ? '#ffffff' : th.bg; ctx.fillRect(0, 0, w, h); }
+  if (th.style === 'vintage' && !frame) { ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.28)'; ctx.shadowBlur = 24 * k; ctx.fillStyle = '#fbf6e9'; ctx.fillRect(r.x - 16 * k, r.y - 16 * k, r.w + 32 * k, r.h + 32 * k); ctx.restore(); }
   drawCover(ctx, src, r, mirror);
+  if (th.style === 'vintage' && !frame) vintageFx(ctx, r, k);
   if (frame) { ctx.drawImage(frame, 0, 0, w, h); return c; }
   if (th.style === 'minimal') {
     const g = ctx.createLinearGradient(0, h * 0.68, 0, h); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,.78)');
     ctx.fillStyle = g; ctx.fillRect(0, h * 0.68, w, h * 0.32);
     footer(ctx, { x: 0, y: h * 0.8, w, h: h * 0.18 }, Object.assign({}, th, { ink: '#fff', primary: '#fff' }), k * 0.85);
+  } else if (th.style === 'wedding') {
+    decorate(ctx, r, th, k);
+    const top = r.y + r.h + 10 * k; const artH = Math.round((h - top) * 0.5);
+    weddingArt(ctx, w / 2, top, artH, th.primary);
+    const fy = top + artH + 8 * k;
+    footer(ctx, { x: 0, y: fy, w, h: h - fy }, th, Math.min(k, (h - fy) / 400));
   } else if (th.style !== 'none') {
     decorate(ctx, r, th, k);
     const top = r.y + r.h + (th.style === 'gala' ? 46 * k : th.style === 'elegant' ? 30 * k : 10 * k);
@@ -3282,12 +3342,13 @@ function composeStrip(shots, mirror, th) {
   const { w, h } = OUT.strip; const c = document.createElement('canvas'); c.width = w; c.height = h; const ctx = c.getContext('2d');
   const frame = asset('frameStrip', th);
   if (th.style === 'gala') drawBokeh(ctx, w, h, th); else { ctx.fillStyle = th.style === 'polaroid' ? '#ffffff' : th.bg; ctx.fillRect(0, 0, w, h); }
-  shots.forEach((s, i) => drawCover(ctx, s, stripSlot(i), mirror));
+  shots.forEach((s, i) => { drawCover(ctx, s, stripSlot(i), mirror); if (th.style === 'vintage') vintageFx(ctx, stripSlot(i), 0.6); });
   if (frame) { ctx.drawImage(frame, 0, 0, w, h); return c; }
   if (th.style === 'gala') shots.forEach((_, i) => gilt(ctx, stripSlot(i), th, 0.6));
-  if (th.style === 'classic' || th.style === 'elegant') shots.forEach((_, i) => { const r = stripSlot(i); ctx.strokeStyle = th.primary; ctx.lineWidth = 2; ctx.strokeRect(r.x - 6, r.y - 6, r.w + 12, r.h + 12); });
-  const last = stripSlot(3); const fy = last.y + last.h + (th.style === 'gala' ? 34 : 10);
-  footer(ctx, { x: 0, y: fy, w, h: h - fy }, th, 0.72);
+  if (th.style === 'classic' || th.style === 'elegant' || th.style === 'vintage' || th.style === 'wedding') shots.forEach((_, i) => { const r = stripSlot(i); ctx.strokeStyle = th.primary; ctx.lineWidth = 2; ctx.strokeRect(r.x - 6, r.y - 6, r.w + 12, r.h + 12); });
+  const last = stripSlot(3); let fy = last.y + last.h + (th.style === 'gala' ? 34 : 10); let fk = 0.72;
+  if (th.style === 'wedding') { const artH = Math.round((h - fy) * 0.45); weddingArt(ctx, w / 2, fy, artH, th.primary); fy += artH + 8; fk = Math.min(0.72, (h - fy) / 400); }
+  footer(ctx, { x: 0, y: fy, w, h: h - fy }, th, fk);
   return c;
 }
 function printSheetFor(canvas, mode) {
