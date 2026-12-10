@@ -271,6 +271,7 @@ label.chk input{width:22px;height:22px;accent-color:#c9a96e;flex:none}
     <video id="video" playsinline muted autoplay></video>
     <img id="overlay" alt="">
     <div id="count"></div>
+    <button class="btn-start" id="cam-go" style="display:none;position:fixed;left:50%;transform:translateX(-50%);bottom:max(90px,calc(env(safe-area-inset-bottom) + 90px));z-index:5;width:auto;padding:14px 28px">ابدأ العد التنازلي</button>
   </div>
   <div id="thumbs"></div>
   <div id="cam-msg"></div>
@@ -3654,7 +3655,16 @@ async function countdown(n) {
   el.textContent = ''; el.classList.remove('pop');
 }
 function flash() { const f = $('#flash'); f.classList.remove('go'); void f.offsetWidth; f.classList.add('go'); shutter(); }
-$('#cam-cancel').onclick = () => { aborted = true; go('start'); };
+let startResolve = null;
+$('#cam-cancel').onclick = () => { aborted = true; $('#cam-go').style.display = 'none'; if (startResolve) { startResolve(); startResolve = null; } go('start'); };
+function waitStart() { // the guest presses the button when ready; the countdown starts then
+  return new Promise(res => {
+    const b = $('#cam-go'); startResolve = res;
+    $('#cam-msg').textContent = 'اضغطوا الزر عندما تكونون جاهزين 📸';
+    b.style.display = '';
+    b.onclick = () => { b.style.display = 'none'; const r = startResolve; startResolve = null; if (r) r(); };
+  });
+}
 
 /* ================= session ================= */
 let pending = null;
@@ -3672,6 +3682,7 @@ async function runSession(mode, themeId) {
   $('#shots').innerHTML = mode !== 'single' ? Array(total).fill('<i></i>').join('') : '';
   $('#cam-msg').textContent = 'انظروا إلى الكاميرا 😊';
   await sleep(700); if (aborted) return;
+  await waitStart(); if (aborted) return;
   const shots = [];
   try {
     for (let i = 0; i < total; i++) {
