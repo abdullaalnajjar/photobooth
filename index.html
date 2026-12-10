@@ -464,7 +464,9 @@ label.chk input{width:22px;height:22px;accent-color:#c9a96e;flex:none}
           <h3>معاينة</h3>
           <div class="btns" style="margin-bottom:10px">
             <button class="btn sm" data-pv="single">صورة</button>
+            <button class="btn sm" data-pv="double">صورتان</button>
             <button class="btn sm" data-pv="strip">شريط</button>
+            <button class="btn sm" data-pv="eight">8 صور</button>
           </div>
           <canvas id="preview-canvas"></canvas>
         </div>
@@ -606,7 +608,9 @@ label.chk input{width:22px;height:22px;accent-color:#c9a96e;flex:none}
       <div class="card">
         <h3>أوضاع التصوير</h3>
         <label class="chk"><input type="checkbox" data-k="modes.single">صورة واحدة</label>
+        <label class="chk"><input type="checkbox" data-k="modes.double">صورتان (شريط لقطتين)</label>
         <label class="chk"><input type="checkbox" data-k="modes.strip">شريط 4 لقطات (Photo Strip)</label>
+        <label class="chk"><input type="checkbox" data-k="modes.eight">8 صور (شبكة)</label>
         <div class="grid" style="margin-top:8px">
           <label class="f">العد التنازلي (ثوانٍ)<input type="number" min="1" max="10" data-k="camera.countdown" data-num></label>
           <label class="f">الفاصل بين لقطات الشريط (ثوانٍ)<input type="number" min="1" max="10" data-k="camera.stripGap" data-num></label>
@@ -3061,7 +3065,7 @@ const DEFAULTS = () => {
     packages: [p1, p2, p3], activePackage: p2.id,
     billing: { currency: 'د.ب', extraPhotos10: 2, extraPrints10: 4 },
     themes, activeTheme: themes[0].id,
-    modes: { single: true, strip: true },
+    modes: { single: true, double: false, strip: true, eight: false },
     camera: { deviceId: '', res: '1080', mirror: true, countdown: 3, stripGap: 2 },
     output: { orientation: 'portrait' },
     behavior: { allowDelete: true, deleteRefund: true, sound: true, showLeft: true, reviewTimeout: 45 },
@@ -3344,6 +3348,26 @@ function composeCollage(shots, mirror, th) {
   footer(ctx, { x: 0, y: 1430, w: W, h: 360 }, th, 0.9);
   return c;
 }
+const MODE_N = { single: 1, double: 2, strip: 4, eight: 8 };
+const MULTI = { // layouts for the 2-photo and 8-photo modes (the 4-photo strip has its own)
+  double: { w: 600, h: 1800, slots: [0, 1].map(i => ({ x: 40, y: 40 + i * 790, w: 520, h: 760 })) },
+  eight: { w: 1200, h: 1800, slots: [0, 1, 2, 3, 4, 5, 6, 7].map(i => ({ x: 40 + (i % 2) * 560, y: 40 + Math.floor(i / 2) * 370, w: 520, h: 340 })) },
+};
+function composeMulti(shots, mirror, th, mode) {
+  const L = MULTI[mode]; const c = document.createElement('canvas'); c.width = L.w; c.height = L.h; const ctx = c.getContext('2d');
+  if (th.style === 'gala') drawBokeh(ctx, L.w, L.h, th); else { ctx.fillStyle = th.style === 'polaroid' ? '#ffffff' : th.bg; ctx.fillRect(0, 0, L.w, L.h); }
+  if (th.style === 'vintage') sprockets(ctx, L.w, L.h, 1);
+  shots.forEach((s, i) => { const r = L.slots[i]; drawCover(ctx, s, r, mirror); if (th.style === 'vintage') vintageFx(ctx, r, 0.6); });
+  shots.forEach((_, i) => {
+    const r = L.slots[i];
+    if (th.style === 'gala') gilt(ctx, r, th, 0.6);
+    else if (['classic', 'elegant', 'vintage', 'wedding'].includes(th.style)) { ctx.strokeStyle = th.primary; ctx.lineWidth = 2; ctx.strokeRect(r.x - 6, r.y - 6, r.w + 12, r.h + 12); }
+  });
+  const last = L.slots[shots.length - 1]; let fy = last.y + last.h + (th.style === 'gala' ? 34 : 10); let fk = Math.min(0.72, (L.h - fy) / 400);
+  if (th.style === 'wedding') { const artH = Math.round((L.h - fy) * 0.45); weddingArt(ctx, L.w / 2, fy, artH, th.primary); fy += artH + 8; fk = Math.min(0.72, (L.h - fy) / 400); }
+  footer(ctx, { x: 0, y: fy, w: L.w, h: L.h - fy }, th, fk);
+  return c;
+}
 function composeStrip(shots, mirror, th) {
   if (th.style === 'gala') return composeCollage(shots, mirror, th);
   const { w, h } = OUT.strip; const c = document.createElement('canvas'); c.width = w; c.height = h; const ctx = c.getContext('2d');
@@ -3360,7 +3384,7 @@ function composeStrip(shots, mirror, th) {
   return c;
 }
 function printSheetFor(canvas, mode) {
-  if (mode !== 'strip' || canvas.width !== OUT.strip.w) return canvas;
+  if ((mode !== 'strip' && mode !== 'double') || canvas.width !== OUT.strip.w) return canvas;
   const copies = +S.print.stripCopies || 2; const c = document.createElement('canvas'); c.width = 1200; c.height = 1800; const ctx = c.getContext('2d');
   ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, 1200, 1800);
   if (copies === 2) { ctx.drawImage(canvas, 0, 0, 600, 1800); ctx.drawImage(canvas, 600, 0, 600, 1800); ctx.fillStyle = '#ccc'; ctx.fillRect(599, 0, 2, 20); ctx.fillRect(599, 1780, 2, 20); }
@@ -3516,8 +3540,10 @@ function canShoot() {
 }
 const MODE_INFO = {
   single: { t: 'صورة واحدة', s: 'لقطة بإطار المناسبة', ico: '<svg viewBox="0 0 48 48" fill="none" stroke-width="2.5"><rect x="8" y="6" width="32" height="36" rx="3"/><circle cx="24" cy="22" r="7"/><path d="M14 36h20"/></svg>' },
+  double: { t: 'صورتان', s: 'لقطتان متتاليتان', ico: '<svg viewBox="0 0 48 48" fill="none" stroke-width="2.5"><rect x="12" y="3" width="24" height="20" rx="2"/><rect x="12" y="25" width="24" height="20" rx="2"/></svg>' },
   strip: { t: 'شريط 4 صور', s: '4 لقطات متتالية', ico: '<svg viewBox="0 0 48 48" fill="none" stroke-width="2.5"><rect x="14" y="3" width="20" height="42" rx="2"/><path d="M14 13h20M14 23h20M14 33h20"/></svg>' },
 };
+MODE_INFO.eight = { t: '8 صور', s: 'شبكة من 8 لقطات', ico: '<svg viewBox="0 0 48 48" fill="none" stroke-width="2.5"><rect x="5" y="4" width="17" height="10" rx="1.5"/><rect x="26" y="4" width="17" height="10" rx="1.5"/><rect x="5" y="19" width="17" height="10" rx="1.5"/><rect x="26" y="19" width="17" height="10" rx="1.5"/><rect x="5" y="34" width="17" height="10" rx="1.5"/><rect x="26" y="34" width="17" height="10" rx="1.5"/></svg>' };
 const enabledModes = () => Object.keys(MODE_INFO).filter(m => S.modes[m]);
 
 /* flow: start -> (mode) -> (theme) -> camera */
@@ -3606,11 +3632,11 @@ async function runSession(mode, themeId) {
   const th = themeById(themeId) || theme(); await loadThemeAssets(th);
   const mirror = !!S.camera.mirror; video.classList.toggle('mirror', mirror);
   const ov = $('#overlay');
-  if (mode === 'strip') { const s = OUT.strip.slot; fitStage(s.w / s.h); ov.classList.remove('on'); }
+  if (mode !== 'single') { const s = mode === 'strip' ? OUT.strip.slot : MULTI[mode].slots[0]; fitStage(s.w / s.h); ov.classList.remove('on'); }
   else { const r = singleRect(th); fitStage(r.w / r.h); const fr = asset(singleFrameKey(), th); ov.classList.toggle('on', !!fr); if (fr) ov.src = fr.src; }
   if (!(await prepCamera()) || aborted) return;
-  const total = mode === 'strip' ? 4 : 1;
-  $('#shots').innerHTML = mode === 'strip' ? '<i></i><i></i><i></i><i></i>' : '';
+  const total = MODE_N[mode];
+  $('#shots').innerHTML = mode !== 'single' ? Array(total).fill('<i></i>').join('') : '';
   $('#cam-msg').textContent = 'انظروا إلى الكاميرا 😊';
   await sleep(700); if (aborted) return;
   const shots = [];
@@ -3618,16 +3644,16 @@ async function runSession(mode, themeId) {
     for (let i = 0; i < total; i++) {
       await countdown(i === 0 ? (+S.camera.countdown || 3) : (+S.camera.stripGap || 2)); if (aborted) return;
       const f = grabFrame(); shots.push(f); flash();
-      if (mode === 'strip') {
+      if (mode !== 'single') {
         $$('#shots i')[i].classList.add('done');
         const t = document.createElement('img'); t.src = f.toDataURL('image/jpeg', .5); if (mirror) t.style.transform = 'scaleX(-1)'; $('#thumbs').append(t);
-        if (i < total - 1) $('#cam-msg').textContent = `اللقطة ${i + 2} من 4 — غيّروا الوضعية! 🤪`;
+        if (i < total - 1) $('#cam-msg').textContent = `اللقطة ${i + 2} من ${total} — غيّروا الوضعية! 🤪`;
       }
       await sleep(350);
     }
     if (aborted) return;
     $('#cam-msg').textContent = 'جاري تجهيز الصورة…'; await sleep(30);
-    const out = mode === 'strip' ? composeStrip(shots, mirror, th) : composeSingle(shots[0], mirror, th);
+    const out = mode === 'single' ? composeSingle(shots[0], mirror, th) : mode === 'strip' ? composeStrip(shots, mirror, th) : composeMulti(shots, mirror, th, mode);
     const blob = await toBlob(out);
     pending = { mode, blob, printCanvas: printSheetFor(out, mode), overtime: overtime(), printedNow: 0, upload: null, upState: 'none' };
     EV.taken += 1; saveEv(); // counted now; refunded if the guest deletes it
@@ -3956,9 +3982,10 @@ async function downloadTemplate(a) {
 }
 function drawPreview() {
   const cv = $('#preview-canvas'); if (!cv || !$('#admin').classList.contains('on')) return;
-  const th = editTheme(); const out = pvMode === 'strip' ? composeStrip([0, 1, 2, 3].map(i => samplePhoto(800, 520, i)), false, th) : composeSingle(samplePhoto(1600, 1200), false, th);
+  const th = editTheme(); const sample = n => Array.from({ length: n }, (_, i) => samplePhoto(800, 520, i));
+  const out = pvMode === 'single' ? composeSingle(samplePhoto(1600, 1200), false, th) : pvMode === 'strip' ? composeStrip(sample(4), false, th) : composeMulti(sample(MODE_N[pvMode]), false, th, pvMode);
   cv.width = out.width; cv.height = out.height; cv.getContext('2d').drawImage(out, 0, 0);
-  cv.style.maxWidth = pvMode === 'strip' ? (out.width > 600 ? '240px' : '140px') : (out.width > out.height ? '320px' : '280px');
+  cv.style.maxWidth = pvMode !== 'single' ? (out.width > 600 ? '240px' : '140px') : (out.width > out.height ? '320px' : '280px');
 }
 $$('[data-pv]').forEach(b => b.onclick = () => { pvMode = b.dataset.pv; drawPreview(); });
 
