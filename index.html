@@ -462,12 +462,7 @@ label.chk input{width:22px;height:22px;accent-color:#c9a96e;flex:none}
         </div>
         <div class="card" style="position:sticky;top:0">
           <h3>معاينة</h3>
-          <div class="btns" style="margin-bottom:10px">
-            <button class="btn sm" data-pv="single">صورة</button>
-            <button class="btn sm" data-pv="double">صورتان</button>
-            <button class="btn sm" data-pv="strip">شريط</button>
-            <button class="btn sm" data-pv="eight">8 صور</button>
-          </div>
+          <div class="btns" id="pv-modes" style="margin-bottom:10px"></div>
           <canvas id="preview-canvas"></canvas>
         </div>
       </div>
@@ -611,6 +606,12 @@ label.chk input{width:22px;height:22px;accent-color:#c9a96e;flex:none}
         <label class="chk"><input type="checkbox" data-k="modes.double">صورتان (شريط لقطتين)</label>
         <label class="chk"><input type="checkbox" data-k="modes.strip">شريط 4 لقطات (Photo Strip)</label>
         <label class="chk"><input type="checkbox" data-k="modes.eight">8 صور (شبكة)</label>
+        <label class="chk"><input type="checkbox" data-k="modes.mos1_1">كبيرة + صغيرة (لقطتان)</label>
+        <label class="chk"><input type="checkbox" data-k="modes.mos1_3">كبيرة + 3 صغيرة (4 لقطات)</label>
+        <label class="chk"><input type="checkbox" data-k="modes.mos2_2">صورتان كبيرتان + صغيرتان (4 لقطات)</label>
+        <label class="chk"><input type="checkbox" data-k="modes.mos1_7">كبيرة + 7 صغيرة (8 لقطات)</label>
+        <label class="chk"><input type="checkbox" data-k="modes.mos2_6">كبيرتان + 6 صغيرة (8 لقطات)</label>
+        <label class="chk"><input type="checkbox" data-k="modes.mos3_5">3 كبيرة + 5 صغيرة (8 لقطات)</label>
         <div class="grid" style="margin-top:8px">
           <label class="f">العد التنازلي (ثوانٍ)<input type="number" min="1" max="10" data-k="camera.countdown" data-num></label>
           <label class="f">الفاصل بين لقطات الشريط (ثوانٍ)<input type="number" min="1" max="10" data-k="camera.stripGap" data-num></label>
@@ -3065,7 +3066,7 @@ const DEFAULTS = () => {
     packages: [p1, p2, p3], activePackage: p2.id,
     billing: { currency: 'د.ب', extraPhotos10: 2, extraPrints10: 4 },
     themes, activeTheme: themes[0].id,
-    modes: { single: true, double: false, strip: true, eight: false },
+    modes: { single: true, double: false, strip: true, eight: false, mos1_1: false, mos1_3: false, mos2_2: false, mos1_7: false, mos2_6: false, mos3_5: false },
     camera: { deviceId: '', res: '1080', mirror: true, countdown: 3, stripGap: 2 },
     output: { orientation: 'portrait' },
     behavior: { allowDelete: true, deleteRefund: true, sound: true, showLeft: true, reviewTimeout: 45 },
@@ -3353,6 +3354,37 @@ const MULTI = { // layouts for the 2-photo and 8-photo modes (the 4-photo strip 
   double: { w: 600, h: 1800, slots: [0, 1].map(i => ({ x: 40, y: 40 + i * 790, w: 520, h: 760 })) },
   eight: { w: 1200, h: 1800, slots: [0, 1, 2, 3, 4, 5, 6, 7].map(i => ({ x: 40 + (i % 2) * 560, y: 40 + Math.floor(i / 2) * 370, w: 520, h: 340 })) },
 };
+const MOSAIC = { mos1_1: [1, 1], mos1_3: [1, 3], mos2_2: [2, 2], mos1_7: [1, 7], mos2_6: [2, 6], mos3_5: [3, 5] }; // [big, small]
+function mosaicSlots(b, s) { // big photos first, then small ones; a row with fewer items is centred
+  const X = 40, Y = 40, W = 1120, H = 1340, G = 30, CAP = 420;
+  const share = { '1_1': .62, '2_2': .6, '1_3': .6, '2_6': .5, '1_7': .42, '3_5': .55 }[b + '_' + s] || .55;
+  const bigH = Math.round(H * share), smallY = Y + bigH + G, smallH = H - bigH - G;
+  const bPer = b === 1 ? 1 : 2, bRows = Math.ceil(b / bPer);
+  const bw = (W - (bPer - 1) * G) / bPer, bh = (bigH - (bRows - 1) * G) / bRows;
+  const rowX = (cnt, cw, i) => X + (W - (cnt * cw + (cnt - 1) * G)) / 2 + i * (cw + G);
+  const out = [];
+  for (let i = 0; i < b; i++) { const r = Math.floor(i / bPer), cnt = Math.min(bPer, b - r * bPer); out.push({ x: rowX(cnt, bw, i - r * bPer), y: Y + r * (bh + G), w: bw, h: bh }); }
+  if (s) {
+    const sPer = s <= 3 ? s : Math.ceil(s / 2), sRows = Math.ceil(s / sPer);
+    const sw = Math.min((W - (sPer - 1) * G) / sPer, CAP), sh = (smallH - (sRows - 1) * G) / sRows;
+    for (let i = 0; i < s; i++) { const r = Math.floor(i / sPer), cnt = Math.min(sPer, s - r * sPer); out.push({ x: rowX(cnt, sw, i - r * sPer), y: smallY + r * (sh + G), w: sw, h: sh }); }
+  }
+  return out;
+}
+for (const k in MOSAIC) { const [b, s] = MOSAIC[k]; MODE_N[k] = b + s; MULTI[k] = { w: 1200, h: 1800, slots: mosaicSlots(b, s), footerY: 1420, fk: 0.9 }; }
+function mosaicIco(b, s) {
+  const rects = mosaicSlots(b, s).map(r => `<rect x="${(r.x / 1200 * 44 + 2).toFixed(1)}" y="${(r.y / 1800 * 44 + 2).toFixed(1)}" width="${(r.w / 1200 * 44).toFixed(1)}" height="${(r.h / 1800 * 44).toFixed(1)}" rx="1"/>`).join('');
+  return `<svg viewBox="0 0 48 48" fill="none" stroke-width="2"> ${rects}</svg>`;
+}
+const MOSAIC_INFO = {
+  mos1_1: ['كبيرة + صغيرة', 'لقطتان: واحدة كبيرة وأخرى صغيرة'],
+  mos1_3: ['كبيرة + 3 صغيرة', '4 لقطات بتخطيط مميز'],
+  mos2_2: ['صورتان كبيرتان + صغيرتان', '4 لقطات: اثنتان كبيرتان واثنتان صغيرتان'],
+  mos1_7: ['كبيرة + 7 صغيرة', '8 لقطات: واحدة كبيرة في الأعلى'],
+  mos2_6: ['كبيرتان + 6 صغيرة', '8 لقطات: اثنتان كبيرتان وست صغيرة'],
+  mos3_5: ['3 كبيرة + 5 صغيرة', '8 لقطات: ثلاث كبيرة وخمس صغيرة'],
+};
+
 function composeMulti(shots, mirror, th, mode) {
   const L = MULTI[mode]; const c = document.createElement('canvas'); c.width = L.w; c.height = L.h; const ctx = c.getContext('2d');
   if (th.style === 'gala') drawBokeh(ctx, L.w, L.h, th); else { ctx.fillStyle = th.style === 'polaroid' ? '#ffffff' : th.bg; ctx.fillRect(0, 0, L.w, L.h); }
@@ -3363,7 +3395,7 @@ function composeMulti(shots, mirror, th, mode) {
     if (th.style === 'gala') gilt(ctx, r, th, 0.6);
     else if (['classic', 'elegant', 'vintage', 'wedding'].includes(th.style)) { ctx.strokeStyle = th.primary; ctx.lineWidth = 2; ctx.strokeRect(r.x - 6, r.y - 6, r.w + 12, r.h + 12); }
   });
-  const last = L.slots[shots.length - 1]; let fy = last.y + last.h + (th.style === 'gala' ? 34 : 10); let fk = Math.min(0.72, (L.h - fy) / 400);
+  const last = L.slots[shots.length - 1]; let fy = L.footerY || last.y + last.h + (th.style === 'gala' ? 34 : 10); let fk = L.fk || Math.min(0.72, (L.h - fy) / 400);
   if (th.style === 'wedding') { const artH = Math.round((L.h - fy) * 0.45); weddingArt(ctx, L.w / 2, fy, artH, th.primary); fy += artH + 8; fk = Math.min(0.72, (L.h - fy) / 400); }
   footer(ctx, { x: 0, y: fy, w: L.w, h: L.h - fy }, th, fk);
   return c;
@@ -3544,6 +3576,7 @@ const MODE_INFO = {
   strip: { t: 'شريط 4 صور', s: '4 لقطات متتالية', ico: '<svg viewBox="0 0 48 48" fill="none" stroke-width="2.5"><rect x="14" y="3" width="20" height="42" rx="2"/><path d="M14 13h20M14 23h20M14 33h20"/></svg>' },
 };
 MODE_INFO.eight = { t: '8 صور', s: 'شبكة من 8 لقطات', ico: '<svg viewBox="0 0 48 48" fill="none" stroke-width="2.5"><rect x="5" y="4" width="17" height="10" rx="1.5"/><rect x="26" y="4" width="17" height="10" rx="1.5"/><rect x="5" y="19" width="17" height="10" rx="1.5"/><rect x="26" y="19" width="17" height="10" rx="1.5"/><rect x="5" y="34" width="17" height="10" rx="1.5"/><rect x="26" y="34" width="17" height="10" rx="1.5"/></svg>' };
+for (const k in MOSAIC_INFO) { const [b, s] = MOSAIC[k]; MODE_INFO[k] = { t: MOSAIC_INFO[k][0], s: MOSAIC_INFO[k][1], ico: mosaicIco(b, s) }; }
 const enabledModes = () => Object.keys(MODE_INFO).filter(m => S.modes[m]);
 
 /* flow: start -> (mode) -> (theme) -> camera */
@@ -3987,6 +4020,7 @@ function drawPreview() {
   cv.width = out.width; cv.height = out.height; cv.getContext('2d').drawImage(out, 0, 0);
   cv.style.maxWidth = pvMode !== 'single' ? (out.width > 600 ? '240px' : '140px') : (out.width > out.height ? '320px' : '280px');
 }
+$('#pv-modes').innerHTML = Object.keys(MODE_INFO).map(m => `<button class="btn sm" data-pv="${m}">${m === 'single' ? 'صورة' : m === 'strip' ? 'شريط 4' : MODE_INFO[m].t}</button>`).join('');
 $$('[data-pv]').forEach(b => b.onclick = () => { pvMode = b.dataset.pv; drawPreview(); });
 
 /* ---- cloud ---- */
